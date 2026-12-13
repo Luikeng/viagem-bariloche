@@ -4,7 +4,7 @@
 (function(){
   'use strict';
   const URL_=String(window.API_URL||'').trim();
-  const POLL_MS=12000;
+  const POLL_MS=5000;
   const LS_ID='bariloche.pid',LS_NAME='bariloche.nome';
   const store={};              // coleção -> {id: dados}
   const listeners=[];          // {kind:'doc'|'col', coll, id, limit, desc, cb}

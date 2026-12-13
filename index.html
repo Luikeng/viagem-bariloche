@@ -860,7 +860,7 @@ const fmtT=ms=>{const d=new Date(ms);return d.toLocaleDateString('pt-BR',{day:'2
 function renderChat(){
   const box=$('#msgs');const atEnd=box.scrollHeight-box.scrollTop-box.clientHeight<60;
   if(!S.chat.length){box.innerHTML='<div class="empty">Ainda não há mensagens. Que tal combinar quem leva o extintor?</div>';return;}
-  box.innerHTML=S.chat.map(m=>`<div class="msg ${m.ai?'ai':m.by===S.me?'me':''}"><div class="h"><span>${m.ai?'Sugestão do Claude, pedida por '+esc(nm(m.by)):esc(nm(m.by))} · ${m.at?fmtT(m.at):''}</span>${m.by===S.me&&S.canWrite?`<button type="button" class="x" data-del="${esc(m.id)}" aria-label="Apagar mensagem">apagar</button>`:''}</div><div class="t">${esc(m.text)}</div></div>`).join('');
+  box.innerHTML=S.chat.map(m=>`<div class="msg ${m.ai?'ai':m.by===S.me?'me':''}"><div class="h"><span>${m.ai?'Sugestão do Claude, pedida por '+esc(nm(m.by)):esc(nm(m.by))} · ${m.at?fmtT(m.at):''}</span>${m.by===S.me&&S.canWrite?`<button type="button" class="x" data-del="${esc(m.id)}" aria-label="Apagar mensagem">apagar</button>`:''}</div><div class="t">${esc(m.ai?semMd(m.text):String(m.text||"").replace(/\*\*(.+?)\*\*/g,"$1"))}</div></div>`).join('');
   if(atEnd)box.scrollTop=box.scrollHeight;
   needNames(S.chat.map(m=>m.by));
 }
@@ -889,7 +889,7 @@ ${legsOf(S.scen).map(({L,I})=>`  ${dmy(I.dep)} ${hm(I.dep)} a ${dmy(I.arr)} ${hm
 - Roteiro atual em Bariloche:
 ${plans}
 
-Responda em português do Brasil, em até 200 palavras. Dê de 3 a 5 opções em lista, cada linha começando com "- ", com o nome, a região e por que combina com o grupo. Não use markdown além disso. Não invente preços nem horários exatos. Escreva horários no formato 24h, como 18:30. Termine com uma linha curta lembrando de confirmar funcionamento e horários antes, sobretudo em 31/12 e 01/01.
+Responda em português do Brasil, em até 120 palavras. Dê de 3 a 5 opções em lista, cada linha começando com "- ", com o nome e por que combina com o grupo, numa frase curta. Não use asteriscos, negrito nem títulos. Não invente preços nem horários exatos. Escreva horários no formato 24h, como 18:30. Termine com uma linha curta lembrando de confirmar funcionamento e horários antes, sobretudo em 31/12 e 01/01.
 
 Pergunta do grupo: ${q}`;
 }
@@ -935,7 +935,7 @@ function aiCtx(q){
   const plans=(S.plans||PLAN0.map(p=>({day:p[0],title:p[1],note:p[2]}))).map(p=>`  ${p.day} (${dayLabel(p.day)}): ${p.title}${p.note?' ('+p.note+')':''}${t[p.id]?' ['+t[p.id]+' votos]':''}`).join('\n');
   const chat=S.chat.slice(-12).map(m=>`  ${m.ai?'Claude':nm(m.by)}: ${m.text.slice(0,300)}`).join('\n');
   const hist=aiHist.slice(-6).map(([w,x])=>`${w==='me'?'Pessoa':'Você'}: ${x}`).join('\n');
-  return `Você é o assistente do site de uma viagem de carro de um grupo de amigos brasileiros, de São Leopoldo (RS) a Bariloche. Fale em português do Brasil, de forma simples, em até 150 palavras, com horários no formato 24h (como 05:30).
+  return `Você é o assistente do site de uma viagem de carro de um grupo de amigos brasileiros, de São Leopoldo (RS) a Bariloche. Fale em português do Brasil, como numa conversa de WhatsApp: resposta curta e direta, de 1 a 4 frases (no máximo 80 palavras), em texto simples, sem asteriscos, sem negrito, sem títulos e sem listas, a não ser que a pessoa peça opções. Horários no formato 24h (como 05:30).
 Dados da viagem:
 - Hospedagem: casa alugada em Bariloche, de 28/12/2026 a 04/01/2027, check-in depois das 15:00.
 - 4 motoristas revezando a cada 2 horas: A=${drv('A')}, B=${drv('B')}, C=${drv('C')}, D=${drv('D')}. Álcool zero para quem dirige.
