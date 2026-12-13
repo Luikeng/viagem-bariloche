@@ -30,7 +30,7 @@ var RE_ID = /^[A-Za-z0-9_-]{1,64}$/;
 var RE_PID = /^[a-z0-9]{8,40}$/;
 
 function setup() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var ss = planilha_();
   Object.keys(ABAS).forEach(function (c) { aba_(ss, c); });
   // força a autorização de chamadas externas (caixa do Claude)
   try { UrlFetchApp.getRequest('https://api.anthropic.com/v1/messages'); } catch (e) {}
@@ -42,7 +42,7 @@ function doGet(e) {
   var cache = CacheService.getScriptCache();
   var hit = cache.get('all');
   if (hit) return json_(JSON.parse(hit));
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var ss = planilha_();
   var data = {};
   Object.keys(ABAS).forEach(function (c) {
     var linhas = ler_(ss, c), obj = {};
@@ -77,7 +77,7 @@ function doPost(e) {
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(10000)) return json_({ error: 'busy' });
   try {
-    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var ss = planilha_();
     var sh = aba_(ss, c);
     var linha = acharLinha_(sh, id);
     var atual = linha ? lerLinha_(sh, linha) : null;
@@ -296,4 +296,10 @@ function limite_(pid) {
 
 function json_(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+
+// Usa a planilha "Viagem Bariloche - dados do site", mesmo se o script for avulso.
+function planilha_() {
+  return SpreadsheetApp.getActiveSpreadsheet() ||
+    SpreadsheetApp.openById('1Vq62-6JQ5Pmicm0-dMdbOyqzErnMSJssqkv8pQHV-70');
 }
