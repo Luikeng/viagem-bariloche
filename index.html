@@ -611,14 +611,17 @@ const N_D3=['Estradas: RN-35 e RN-152 por General Acha, RP-20, RN-151 até Neuqu
 'De Piedra del Águila em diante: Valle Encantado e chegada pelo lago Nahuel Huapi, com a melhor luz entre 17:00 e 18:00.',
 'Há relatos recentes de buracos na RN-151 e na RN-237 perto de Piedra del Águila. Velocidade menor nesses trechos.'];
 const SC={
-a:{n:'Sem descanso',sub:'Direto, sem hotel',legs:[
- {k:'a1',date:'2026-12-26',t:'São Leopoldo a Bariloche, direto',km:'~2.890 km',drive:35*60,stop:300,stops:['sl','ur','pa','sf','vt','gp','sr','ga','nq','pda','br'],notes:[
- 'Mesmas estradas dos outros cenários, sem pernoite.',
- 'As paradas somam cerca de 5 horas: fronteira, refeições e combustível.',
- 'De noite, abastecer sempre que o tanque chegar à metade, principalmente em La Pampa e Río Negro.',
- 'O trecho bonito, do vale do Limay ao lago Nahuel Huapi, só vale a pena com luz do dia.']}],
- pros:['O mais rápido e sem gasto com hotel'],
- cons:['Uma noite inteira dirigindo, quase sem dormir']},
+a:{n:'Um pernoite',sub:'2 dias, 1 noite de hotel',legs:[
+ {k:'u1',date:'2026-12-26',t:'São Leopoldo a Venado Tuerto',km:'~1.470 km',drive:18*60,stop:150,stops:['sl','ur','pa','sf','vt'],notes:[
+ ...N_D1.slice(0,3),
+ 'Depois de Santa Fe, autopista até Rosario e RN-33 até Venado Tuerto, já de noite.',
+ 'Dia muito longo: revezar a cada 2 horas e dormir assim que chegar.']},
+ {k:'u2',date:'2026-12-27',t:'Venado Tuerto a Bariloche',km:'~1.420 km',drive:17*60,stop:150,stops:['vt','gp','sr','ga','nq','pda','br'],notes:[
+ 'RP-4 e RP-102 por General Pico, RN-35 até Santa Rosa, depois o mesmo caminho dos outros cenários.',
+ 'Encher o tanque em General Acha: depois são cerca de 290 km sem posto até Catriel.',
+ 'O vale do Limay fica para a noite: para ver o lago com luz, só no dia seguinte.',
+ 'Chega de madrugada: combinar com o anfitrião se dá para entrar antes das 15:00.']}],
+ pros:[],cons:[]},
 b:{n:'Pouco descanso',sub:'3 dias, 2 noites de hotel',legs:[
  {k:'d1',date:'2026-12-26',t:'São Leopoldo a Santa Fe',km:'~1.130 km',drive:14*60,stop:120,stops:['sl','ur','pa','sf'],notes:N_D1},
  {k:'d2',date:'2026-12-27',t:'Santa Fe a Santa Rosa',km:'~830 km',drive:10*60,stop:60,stops:['sf','vt','gp','sr'],notes:[...N_D2,'Dia mais leve, bom para descansar do dia 1.']},
@@ -643,9 +646,10 @@ const NV1=['Sair cedo: o trecho bonito, do lago ao vale do Limay, fica com luz d
 const NV2=['RN-35 e RN-33, por Venado Tuerto: pampa reta e tranquila.','Dia mais leve, bom para descansar.'];
 const NV3=['Túnel subfluvial até Paraná, depois RN-127 e RN-14 até Paso de los Libres.','Fronteira na volta: documentos e notas das compras à mão.','Depois da ponte, BR-290 e BR-386 até São Leopoldo.'];
 const SCV={
-a:{n:'Sem descanso',sub:'Direto, sem hotel',legs:[
- {k:'va1',v:1,date:'2027-01-04',t:'Bariloche a São Leopoldo, direto',km:'~2.890 km',drive:35*60,stop:300,stops:['br','pda','nq','ga','sr','gp','vt','sf','pa','ur','sl'],notes:['Mesmas estradas, sem pernoite.','Sair cedo para fazer o trecho bonito com luz.','De noite, abastecer sempre que o tanque chegar à metade.']}],
- pros:['Em casa no dia seguinte'],cons:['Uma noite inteira dirigindo, já cansados da viagem']},
+a:{n:'Um pernoite',sub:'2 dias, 1 noite de hotel',legs:[
+ {k:'vu1',v:1,date:'2027-01-04',t:'Bariloche a Venado Tuerto',km:'~1.420 km',drive:17*60,stop:150,stops:['br','pda','nq','ga','sr','gp','vt'],notes:[...NV1,'Dia muito longo: dormir assim que chegar em Venado Tuerto.']},
+ {k:'vu2',v:1,date:'2027-01-05',t:'Venado Tuerto a São Leopoldo',km:'~1.470 km',drive:18*60,stop:150,stops:['vt','sf','pa','ur','sl'],notes:['RN-33 e autopista até Rosario e Santa Fe, depois túnel subfluvial até Paraná.',...NV3.slice(1)]}],
+ pros:[],cons:[]},
 b:{n:'Pouco descanso',sub:'3 dias, 2 noites de hotel',legs:[
  {k:'vb1',v:1,date:'2027-01-04',t:'Bariloche a Santa Rosa',km:'~930 km',drive:11*60,stop:90,stops:['br','pda','nq','ga','sr'],notes:NV1},
  {k:'vb2',v:1,date:'2027-01-05',t:'Santa Rosa a Santa Fe',km:'~830 km',drive:10*60,stop:60,stops:['sr','gp','vt','sf'],notes:NV2},
@@ -658,7 +662,7 @@ c:{n:'Confortável',sub:'4 dias, 3 noites de hotel',legs:[
  {k:'vc4',v:1,date:'2027-01-07',t:'Uruguaiana a São Leopoldo',km:'~640 km',drive:8*60,stop:90,stops:['ur','sl'],notes:['BR-290 e BR-386 até em casa.','Dia curto: chega à tarde.']}],
  pros:['Dias mais leves e fronteira com calma'],cons:['Chega só em 07/01, com 1 noite a mais de hotel']}
 };
-const DEP0={a1:'06:00',d1:'04:00',d2:'07:00',d3:'05:30',c1:'08:00',c2:'07:00',c3:'07:00',c4:'05:30',va1:'06:00',vb1:'06:00',vb2:'07:00',vb3:'05:00',vc1:'06:00',vc2:'07:00',vc3:'07:00',vc4:'07:00'};
+const DEP0={u1:'04:00',u2:'07:30',d1:'04:00',d2:'07:00',d3:'05:30',c1:'08:00',c2:'07:00',c3:'07:00',c4:'05:30',vu1:'05:00',vu2:'07:30',vb1:'06:00',vb2:'07:00',vb3:'05:00',vc1:'06:00',vc2:'07:00',vc3:'07:00',vc4:'07:00'};
 const ALLLEGS=()=>[...Object.values(SC),...Object.values(SCV)].flatMap(x=>x.legs);
 const DEFROT={d1:'ABCDABCD',d2:'CDABCD',d3:'BADCBAD'};
 const WD=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
