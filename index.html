@@ -833,14 +833,20 @@ Responda em português do Brasil, em até 200 palavras. Dê de 3 a 5 opções em
 Pergunta do grupo: ${q}`;
 }
 let lastQ='',lastA='',asking=null;
+/* tira a marcação Markdown das respostas do Claude (asteriscos, #, listas) */
+function semMd(t){return String(t||'').split('\n').map(l=>{
+  l=l.replace(/^\s{0,3}#{1,6}\s+/,'');
+  const m=l.match(/^(\s*)[-*+]\s+(.*)$/);if(m)l=(m[1].length>=2?'    ◦ ':'• ')+m[2];
+  return l.replace(/\*\*(.+?)\*\*/g,'$1').replace(/__(.+?)__/g,'$1').replace(/`([^`]+)`/g,'$1').replace(/\*\*/g,'');
+}).join('\n');}
 $('#askBtn').addEventListener('click',async()=>{
   const q=$('#q').value.trim();if(!q){$('#q').focus();return;}
   if(!S.sample){$('#askNote').textContent='As sugestões do Claude ainda não foram ligadas neste site.';return;}
   if(asking)asking.abort();asking=new AbortController();
   const ans=$('#ans');ans.className='wait';ans.textContent='Pensando…';$('#ansActs').hidden=true;$('#askBtn').disabled=true;$('#askNote').textContent='';
   try{
-    const r=await S.sample(ctx(q),{signal:asking.signal,onText:({text})=>{ans.className='';ans.textContent=text||'Pensando…';}});
-    lastQ=q;lastA=(r&&r.text)||ans.textContent;ans.className='';ans.textContent=lastA;$('#ansActs').hidden=!lastA;
+    const r=await S.sample(ctx(q),{signal:asking.signal,onText:({text})=>{ans.className='';ans.textContent=semMd(text)||'Pensando…';}});
+    lastQ=q;lastA=semMd((r&&r.text)||ans.textContent);ans.className='';ans.textContent=lastA;$('#ansActs').hidden=!lastA;
   }catch(e){
     ans.className='wait';
     if(e&&e.name==='AbortError')ans.textContent='Pergunta cancelada.';
@@ -919,9 +925,9 @@ $('#aiForm').addEventListener('submit',async e=>{
   aiIn.value='';aiMsg('me',q);const out=aiMsg('bot wait','Pensando…');
   if(aiBusy)aiBusy.abort();aiBusy=new AbortController();$('#aiGo').disabled=true;
   try{
-    const r=await S.sample(aiCtx(q),{signal:aiBusy.signal,onText:({text})=>{const v=String(text||''),k=v.indexOf('AÇÕES');out.className='ai-m bot';out.textContent=(k<0?v:v.slice(0,k)).trim()||'Pensando…';aiLog.scrollTop=aiLog.scrollHeight;}});
+    const r=await S.sample(aiCtx(q),{signal:aiBusy.signal,onText:({text})=>{const v=String(text||''),k=v.indexOf('AÇÕES');out.className='ai-m bot';out.textContent=semMd((k<0?v:v.slice(0,k)).trim())||'Pensando…';aiLog.scrollTop=aiLog.scrollHeight;}});
     const {text,acts}=parseActs(String((r&&r.text)||out.textContent));
-    out.className='ai-m bot';out.textContent=text||'Pronto.';aiHist.push(['me',q],['bot',text]);
+    out.className='ai-m bot';out.textContent=semMd(text)||'Pronto.';aiHist.push(['me',q],['bot',text]);
     if(acts.length){
       const box=document.createElement('div');box.className='ai-act';
       const w=S.canWrite&&!!S.db;
