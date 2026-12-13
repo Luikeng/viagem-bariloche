@@ -113,6 +113,11 @@ nav a:hover{color:var(--acc)}
 .live-list li{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--soft);border-radius:10px;padding:8px 12px}
 .live-list li span{font-size:15px}.live-list li small{color:var(--mut);display:block;font-size:13px}
 .live-list a{font-weight:600;color:var(--lake);white-space:nowrap;text-decoration:none}
+.live-eta{margin:12px 0 4px;padding:12px 14px;border-radius:12px;background:var(--soft);display:grid;gap:6px}
+.live-eta .big{font-size:20px;font-weight:700}.live-eta .sub{color:var(--mut);font-size:14px}
+.live-eta .bar{height:8px;border-radius:5px;background:var(--line);overflow:hidden}.live-eta .bar i{display:block;height:100%;background:var(--acc)}
+.live-eta .ok{color:#1b8a5a}.live-eta .warn{color:#b7791f}.live-eta .bad{color:#c2462a}
+.live-eta button{justify-self:start;min-height:38px;font-size:14px}
 .live-ai{margin-top:10px}.live-ai p{margin:8px 0 0;white-space:pre-wrap}
 @media (max-width:640px){#lmap{height:360px}}
 #lmap .leaflet-tooltip.stop{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;font:600 12px Inter,sans-serif;padding:3px 7px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
@@ -331,6 +336,7 @@ footer ul{padding-left:18px;margin:8px 0 0}
 <div class="live-top"><div><b>Na estrada, ao vivo</b><span id="liveSt">Mostra onde vocês estão no mapa e o que tem perto: postos, lugares para comer e coisas para ver.</span></div>
 <button type="button" id="liveBtn" class="live-btn">Mostrar onde estamos</button></div>
 <div id="liveBody" hidden>
+<div class="live-eta" id="liveEta" aria-live="polite"></div>
 <div class="chips" id="liveCats" role="group" aria-label="Filtrar lugares próximos"></div>
 <ul class="live-list" id="liveList"></ul>
 <div class="live-ai"><button type="button" id="liveAsk">O que tem de legal por aqui?</button><p id="liveAns" class="small" aria-live="polite"></p></div>
@@ -836,6 +842,61 @@ async function liveFetch(){
   }catch(e){$('#liveSt').textContent='Não deu para buscar os lugares agora (sem sinal?). Tento de novo quando vocês andarem um pouco.';LIVE.fetchedAt=Date.now()-9*60e3;}
   LIVE.busy=false;liveList();liveMap();
 }
+
+/* projeção ao vivo: onde estamos na rota do dia e a que horas chegamos */
+LIVE.hist=[];
+function rotaKm(ids){
+  const pts=rotaDe(ids)||ids.map(id=>[STOPS[id].lat,STOPS[id].lon]);
+  const cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+kmEntre(pts[i-1],pts[i]));
+  return {pts,cum,total:cum[cum.length-1]};
+}
+function projetar(r,p){
+  let best={d:1e9,km:0};const kx=111.32*Math.cos(p[0]*Math.PI/180),ky=110.57;
+  for(let i=1;i<r.pts.length;i++){
+    const a=r.pts[i-1],b=r.pts[i],ax=(a[1]-p[1])*kx,ay=(a[0]-p[0])*ky,bx=(b[1]-p[1])*kx,by=(b[0]-p[0])*ky;
+    const dx=bx-ax,dy=by-ay,L2=dx*dx+dy*dy,t=L2?Math.max(0,Math.min(1,-(ax*dx+ay*dy)/L2)):0;
+    const cx=ax+t*dx,cy=ay+t*dy,d=Math.hypot(cx,cy);
+    if(d<best.d)best={d,km:r.cum[i-1]+t*(r.cum[i]-r.cum[i-1])};
+  }
+  return best;
+}
+function velMedida(){
+  const h=LIVE.hist,now=Date.now();while(h.length&&now-h[0].t>45*60e3)h.shift();
+  if(h.length<2)return null;const a=h[0],b=h[h.length-1],dt=(b.t-a.t)/36e5;if(dt<10/60)return null;
+  const v=kmEntre([a.lat,a.lon],[b.lat,b.lon])/dt;return v>15?v:null;
+}
+function liveEta(){
+  const box=$('#liveEta');if(!LIVE.pos){box.innerHTML='';return;}
+  const here=[LIVE.pos.lat,LIVE.pos.lon],sc=SC[S.scen],legs=legsOf(S.scen),hoje=iso(new Date());
+  LIVE.hist.push({t:Date.now(),lat:here[0],lon:here[1]});
+  let idx=legs.findIndex(x=>x.L.date===hoje||(x.I.dep<=new Date()&&new Date()<=x.I.arr)),pr=null,r=null;
+  const cand=idx>=0?[idx]:legs.map((_,i)=>i);
+  for(const i of cand){const rr=rotaKm(legs[i].L.stops),pp=projetar(rr,here);if(!pr||pp.d<pr.d){pr=pp;r=rr;idx=i;}}
+  const {L:Lg}=legs[idx],fim=STOPS[Lg.stops[Lg.stops.length-1]],agora=new Date();
+  const naEstrada=Lg.date===hoje||(legs[idx].I.dep<=agora&&agora<=legs[idx].I.arr);
+  const I={...legs[idx].I};if(!naEstrada)I.arr=new Date(I.arr.getTime()+(at(hoje,'00:00')-at(Lg.date,'00:00')));
+  if(pr.d>60){box.innerHTML=`<div class="big">Fora da rota do plano</div><div class="sub">Vocês estão a ${Math.round(pr.d)} km do trajeto mais próximo (${esc(Lg.t)}). A previsão volta quando estiverem na rota.</div>`;LIVE.eta=null;return;}
+  const feito=Math.max(0,Math.min(r.total,pr.km)),falta=r.total-feito,frac=r.total?falta/r.total:0;
+  const vPlano=r.total/(Lg.drive/60),vMed=velMedida(),v=vMed?(vPlano+vMed)/2:vPlano;
+  const restMin=falta/v*60+Lg.stop*frac,eta=new Date(Date.now()+restMin*6e4),dif=Math.round((eta-I.arr)/6e4);
+  const sol=at(iso(eta),SUN[Lg.stops[Lg.stops.length-1]][1]),luz=(sol-eta)/6e4;
+  const difTxt=Math.abs(dif)<15?'<span class="ok">no horário do plano</span>':dif>0?`<span class="${dif>90?'bad':'warn'}">${fmtDur(dif)} depois do plano (${hm(I.arr)})</span>`:`<span class="ok">${fmtDur(-dif)} antes do plano (${hm(I.arr)})</span>`;
+  const luzTxt=luz>=45?'chegam com luz do dia':luz>=0?`chegam perto do pôr do sol (${hm(sol)})`:`chegam depois do pôr do sol (${hm(sol)}): atenção redobrada no escuro`;
+  const multi=sc.legs.length>1,diaTxt=multi?'Dia '+(idx+1)+' · ':'';
+  LIVE.eta={txt:`Previsão ao vivo (${hm(new Date())}): ${Math.round(feito)} km feitos e ${Math.round(falta)} km até ${fim.n}. Chegada prevista às ${iso(eta)!==iso(new Date())?dm(eta)+' ':''}${hm(eta)}, ${Math.abs(dif)<15?'no horário do plano':dif>0?fmtDur(dif)+' depois do plano':fmtDur(-dif)+' antes do plano'}.`};
+  box.innerHTML=`<div class="sub">${diaTxt}${esc(Lg.t)}${naEstrada?'':' · teste: hoje não é dia de estrada, então comparo com o horário do plano como se fosse hoje'}</div>
+<div class="big">Chegada em ${esc(fim.n)} às ${iso(eta)!==iso(new Date())?dm(eta)+' ':''}${hm(eta)}</div>
+<div>${difTxt}</div>
+<div class="bar" aria-hidden="true"><i style="width:${(100*feito/(r.total||1)).toFixed(0)}%"></i></div>
+<div class="sub">${Math.round(feito)} km feitos · faltam ${Math.round(falta)} km · ${luzTxt}${vMed?` · média recente ${Math.round(vMed)} km/h`:''}</div>
+<button type="button" id="etaPost">Avisar o grupo no chat</button>`;
+}
+const fmtDur=m=>{m=Math.round(m);const h=Math.floor(m/60),r=m%60;return h?(h+' h'+(r?' '+String(r).padStart(2,'0'):'')):r+' min';};
+$('#liveEta').addEventListener('click',async e=>{
+  if(!e.target.closest('#etaPost')||!LIVE.eta)return;
+  if(!S.canWrite){toast('O chat ainda não está ligado à planilha.');return;}
+  if(await post(LIVE.eta.txt))toast('Previsão enviada ao chat.');
+});
 function liveStop(){
   if(LIVE.watch!=null)navigator.geolocation.clearWatch(LIVE.watch);
   LIVE.on=false;LIVE.watch=null;$('#liveBtn').textContent='Mostrar onde estamos';$('#liveBtn').setAttribute('aria-pressed','false');
@@ -850,7 +911,7 @@ $('#liveBtn').addEventListener('click',()=>{
   LIVE.watch=navigator.geolocation.watchPosition(p=>{
     LIVE.pos={lat:p.coords.latitude,lon:p.coords.longitude,acc:Math.min(p.coords.accuracy||50,3000)};
     $('#liveSt').textContent='Atualizado às '+hm(new Date())+(LIVE.town?' · perto de '+LIVE.town:'');
-    liveMap();liveList();liveFetch();
+    liveMap();liveList();liveFetch();try{liveEta();}catch(e){console.warn('previsão',e);}
   },err=>{
     $('#liveSt').textContent=err.code===1?'A localização foi bloqueada. Libere nas permissões do navegador para este site e toque de novo.':'Não deu para achar a localização agora. Confira se o GPS está ligado.';
     if(err.code===1)liveStop();
