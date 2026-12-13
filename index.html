@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Viagem a Bariloche</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f7f6,#0b181c);--ink:light-dark(#102a30,#e6f0ef);--mut:light-dark(#4a676c,#9db7ba);
+--card:light-dark(#ffffff,#122a30);--line:light-dark(#d4e1df,#23424a);--soft:light-dark(#e7f0ee,#183339);
+--lake:#0a5c6b;--deep:#073f4a;--acc:#ff7a59;--accink:light-dark(#c2462a,#ff9a7f);
+--d1:#ff7a59;--d2:#e9a23b;--d3:#22a99a;--d4:#5b8def}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.05;margin:0}
+h2{font-size:clamp(28px,4.4vw,42px);font-weight:800}
+h3{font-size:20px;font-weight:600}
+a{color:var(--accink)}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.scroll{overflow-x:auto}
+.lead{color:var(--mut);max-width:68ch;margin:10px 0 0}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:0 16px;background:var(--soft);color:var(--ink);font-weight:600}
+button.pri{background:var(--acc);color:#2a0d05}
+button:disabled{opacity:.5;cursor:not-allowed}
+input,select,textarea{background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 12px;width:100%}
+textarea{resize:vertical;min-height:80px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+/* nav */
+nav{position:sticky;top:0;z-index:20;background:var(--deep);color:#fff;padding:0 max(5vw,16px)}
+nav .scroll{display:flex;gap:4px;max-width:1240px;margin:0 auto;white-space:nowrap}
+nav a{flex:none;color:#e9f6f5;text-decoration:none;padding:14px 12px;font-weight:500;font-size:15px}
+nav a:hover{color:var(--acc)}
+#conn{background:light-dark(#fff1ec,#3a1c14);color:var(--ink);padding:10px max(5vw,16px);font-size:15px}
+#conn[hidden]{display:none}
+/* hero */
+.hero{background:#0a3c4a;color:#fff;position:relative;min-height:min(86vh,760px);display:flex;flex-direction:column;overflow:hidden}
+.hero>svg{position:absolute;inset:0;width:100%;height:100%}
+.hero .top{position:relative;padding:clamp(32px,6vw,80px) max(5vw,16px) 24px;max-width:1240px;width:100%;margin:0 auto;display:grid;gap:22px;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start}
+@media(max-width:760px){.hero .top{grid-template-columns:minmax(0,1fr)}}
+.hero h1{font-size:clamp(42px,8vw,76px);font-weight:800;text-shadow:0 2px 24px rgba(0,30,40,.45)}
+.hero p{margin:14px 0 0;color:#e4f4f2;font-size:18px;max-width:44ch;text-shadow:0 1px 12px rgba(0,30,40,.5)}
+.glass{background:rgba(8,40,50,.38);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.18);border-radius:20px;padding:16px}
+.count{display:flex;gap:10px;flex-wrap:wrap}
+.count div{background:rgba(255,255,255,.1);border-radius:14px;padding:10px 14px;min-width:76px}
+.count b{display:block;font:800 clamp(30px,5vw,44px)/1 Archivo,sans-serif}
+.count span{font-size:14px;color:#d6eeec}
+#countLabel{font-size:15px;color:#ffd9c9;margin:0 0 8px;font-weight:600}
+.cta{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
+.cta a{background:var(--acc);color:#2a0d05;text-decoration:none;font-weight:600;border-radius:12px;padding:12px 18px}
+.cta a+a{background:rgba(255,255,255,.16);color:#fff}
+/* cenas ilustradas no topo das seções */
+.scene{position:relative;height:clamp(170px,24vw,280px);overflow:hidden;border-radius:22px;margin-bottom:22px;color:#fff}
+.scene svg{position:absolute;inset:0;width:100%;height:100%}
+.scene::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 40%,rgba(5,30,38,.62))}
+.scene h2{position:absolute;left:clamp(16px,3vw,32px);bottom:clamp(14px,2.5vw,26px);z-index:1;text-shadow:0 2px 16px rgba(0,0,0,.35);margin:0}
+.sched{display:grid;gap:8px;background:var(--soft);border-radius:12px;padding:12px;margin:10px 0}
+.sched label{display:grid;grid-template-columns:auto 8.5em;gap:10px;align-items:center;font-weight:600;justify-content:start}
+.sched .arr{font-size:15px}
+.scen{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px;margin-top:20px}
+.sc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:4px}
+.sc.chosen{border:2px solid var(--lake)}
+.sc.viewing{box-shadow:0 0 0 4px light-dark(#ffd9cc,#5a2a1c)}
+.sc-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sc .sub{margin:0;color:var(--mut)}
+.sc dl{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin:10px 0}
+.sc dt{font-size:13px;color:var(--mut)}.sc dd{margin:0;font-weight:700}
+.pc{list-style:none;padding:0;margin:6px 0 0;display:grid;gap:4px;font-size:15px}
+.pc li{padding-left:20px;position:relative}
+.pc li::before{position:absolute;left:0;font-weight:800}
+.pc .pro::before{content:"+";color:light-dark(#0b6b5b,#7fe0cc)}
+.pc .con::before{content:"−";color:var(--accink)}
+.sc .acts{margin-top:auto;padding-top:10px}
+.sc .acts button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.sched input[type=time]{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--card);color:var(--ink);font:inherit}
+.sched .small{font-size:14px;color:var(--mut)}
+.pill{display:inline-block;border-radius:20px;padding:1px 10px;font-size:13px;font-weight:600;margin-left:4px}
+.pill.ok{background:light-dark(#d5f2ec,#123f38);color:light-dark(#0b6b5b,#7fe0cc)}
+.pill.warn{background:light-dark(#fdecd2,#3d2a10);color:light-dark(#8a4f00,#f5c27a)}
+.pill.bad{background:light-dark(#fde0d8,#43190f);color:light-dark(#a3301a,#ff9a7f)}
+/* facts */
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:2px;background:var(--line);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-top:24px}
+.facts div{background:var(--card);padding:16px}
+.facts small{display:block;color:var(--mut);font-size:14px}
+.facts b{font-size:17px;font-weight:600}
+.big{display:flex;gap:28px;flex-wrap:wrap;margin-top:24px}
+.big div b{display:block;font:800 clamp(34px,6vw,52px)/1 Archivo,sans-serif;color:var(--accink)}
+.big div span{color:var(--mut);font-size:15px}
+/* route */
+.daytabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0 12px}
+.daytabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.mapbox{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px}
+#map{display:block;width:100%;min-width:560px}
+#map text{font:500 13px Inter,sans-serif;fill:var(--ink)}
+#map .lbl-b{font-weight:700;font-size:15px}
+.note{color:var(--mut);font-size:14px;margin:8px 4px 0}
+.days{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:20px}
+.day{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;border-top:6px solid var(--c)}
+.day .meta{display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--mut);font-size:15px;margin:8px 0}
+.day .meta b{color:var(--ink)}
+.day ul{margin:8px 0 0;padding-left:18px}
+.day li{margin:4px 0}
+.planb{margin-top:16px;background:var(--soft);border-radius:14px;padding:14px 16px}
+/* drivers */
+.names{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;margin-top:18px}
+.names label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+.load{display:grid;gap:8px;margin-top:20px}
+.load .row{display:grid;grid-template-columns:8em minmax(0,1fr) 4em;gap:10px;align-items:center;font-size:15px}
+.load .bar{height:14px;border-radius:7px;background:var(--soft);overflow:hidden}
+.load .bar i{display:block;height:100%;background:var(--lake)}
+.rot{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;margin-top:20px}
+.rot section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.rot h3{margin-bottom:8px}
+.shift{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px;align-items:center;padding:4px 0}
+.shift span{font-size:15px;color:var(--mut)}
+.tips{margin:16px 0 0;padding-left:18px;color:var(--mut)}
+/* checklist */
+.cl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;margin-top:20px}
+.cl section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.cl h3 small{display:block;font:400 14px Inter,sans-serif;color:var(--mut);margin-top:4px}
+.item{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.item:first-of-type{border-top:0}
+.item input{width:24px;height:24px;min-height:0;accent-color:var(--lake);margin:2px 0 0}
+.item label{cursor:pointer}
+.who{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.who span{font-size:13px;background:var(--soft);border-radius:20px;padding:2px 8px}
+.item.done label{color:var(--mut);text-decoration:line-through}
+.rules{margin-top:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+.rules div{background:var(--soft);border-radius:14px;padding:14px 16px}
+.rules ul{margin:6px 0 0;padding-left:18px}
+/* plans */
+.pday{margin-top:22px}
+.pday h3{display:flex;gap:10px;align-items:baseline}
+.pday h3 small{font:400 15px Inter,sans-serif;color:var(--mut)}
+.plan{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:8px}
+.plan.top{border-color:var(--acc)}
+.vote{display:grid;justify-items:center;align-content:start;gap:2px}
+.vote button{min-height:36px;min-width:44px;padding:0;background:transparent;font-size:18px;line-height:1}
+.vote button[aria-pressed=true]{background:var(--soft);color:var(--accink)}
+.vote b{font-size:17px}
+.plan p{margin:4px 0 0;color:var(--mut);font-size:15px}
+.plan .by{font-size:13px;color:var(--mut);margin-top:6px}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.acts button{min-height:36px;padding:0 12px;font-size:14px}
+.form{display:grid;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:20px}
+.form .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px}
+@media(max-width:560px){.form .two{grid-template-columns:minmax(0,1fr)}}
+.empty{background:var(--soft);border-radius:14px;padding:18px;color:var(--mut);margin-top:16px}
+/* chat */
+.chatbox{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-top:20px;display:grid;grid-template-rows:minmax(0,1fr) auto;height:min(70vh,560px)}
+#msgs{overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:min(82%,560px);background:var(--soft);border-radius:16px 16px 16px 4px;padding:8px 12px;align-self:flex-start}
+.msg.me{align-self:flex-end;background:light-dark(#d5ecef,#1d4650);border-radius:16px 16px 4px 16px}
+.msg.ai{border:1px solid var(--acc);background:light-dark(#fff4ef,#2b1a15);max-width:min(92%,640px)}
+.msg .h{font-size:13px;color:var(--mut);display:flex;gap:8px;justify-content:space-between}
+.msg .t{white-space:pre-wrap;overflow-wrap:anywhere}
+.msg .x{min-height:24px;padding:0 6px;background:transparent;color:var(--mut);font-size:13px}
+.send{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:10px;border-top:1px solid var(--line)}
+/* ask */
+.ask{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:20px}
+@media(max-width:800px){.ask{grid-template-columns:minmax(0,1fr)}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chips button{min-height:40px;font-weight:500;font-size:15px;background:var(--card);border:1px solid var(--line)}
+#ans{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;white-space:pre-wrap;min-height:160px;overflow-wrap:anywhere}
+#ans.wait{color:var(--mut)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 14px;display:flex;gap:12px;align-items:center;z-index:50;max-width:calc(100% - 32px)}
+.toast[hidden]{display:none}
+.fab{position:fixed;right:16px;bottom:16px;z-index:40;display:flex;gap:8px;align-items:center;background:var(--acc);color:#2a0d05;border-radius:28px;min-height:52px;padding:0 18px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.fab[aria-expanded=true]{display:none}
+.ai{position:fixed;right:16px;bottom:16px;z-index:45;width:min(400px,calc(100vw - 32px));max-height:min(620px,calc(100vh - 90px));display:flex;flex-direction:column;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;box-shadow:0 16px 40px rgba(0,0,0,.3);overflow:hidden}
+.ai[hidden]{display:none}
+.ai-h{display:flex;justify-content:space-between;align-items:center;padding:8px 8px 8px 16px;background:var(--deep);color:#fff}
+.ai-h button{background:transparent;color:#fff}
+.ai-log{flex:1;overflow:auto;padding:12px;display:grid;gap:10px;align-content:start}
+.ai-m{border-radius:14px;padding:9px 12px;white-space:pre-wrap;font-size:15px;max-width:92%}
+.ai-m.bot{background:var(--soft)}
+.ai-m.me{background:var(--lake);color:#fff;justify-self:end}
+.ai-m.wait{color:var(--mut)}
+.ai-act{display:grid;gap:6px;justify-self:start;max-width:92%}
+.ai-act button{min-height:40px;text-align:left;font-size:14px;background:light-dark(#d5f2ec,#123f38);color:light-dark(#0b6b5b,#7fe0cc)}
+.ai-act button:disabled{opacity:.7}
+.ai form{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
+.ai textarea{flex:1;resize:none;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);color:var(--ink);font:inherit}
+.toast{bottom:84px}
+.toast button{min-height:36px;background:var(--acc);color:#2a0d05}
+footer{background:var(--deep);color:#d6eeec;font-size:15px}
+footer a{color:#ffc2ae}
+footer ul{padding-left:18px;margin:8px 0 0}
+.alt{background:var(--card)}
+.me-bar{display:flex;gap:8px;align-items:center;justify-content:flex-end;padding:6px max(5vw,16px);font-size:14px;color:var(--mut);background:var(--bg)}
+.me-bar[hidden]{display:none}
+.me-bar button{min-height:36px;padding:0 12px;font-weight:500;background:var(--card);border:1px solid var(--line)}
+.name-dlg{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px}
+.name-dlg[hidden]{display:none}
+.name-box{background:var(--card);color:var(--ink);border-radius:18px;padding:20px;width:min(420px,100%);display:grid;gap:12px;box-shadow:0 16px 40px rgba(0,0,0,.3)}
+.name-box h2{margin:0;font-size:22px}.name-box p{margin:0;color:var(--mut);font-size:15px}
+.name-box .row{display:flex;gap:8px;justify-content:flex-end}
+.name-box .pri{background:var(--acc);color:#2a0d05}
+</style>
+</head>
+<body>
+<nav aria-label="Seções"><div class="scroll">
+<a href="#visao">Visão geral</a><a href="#rota">Rota</a><a href="#motoristas">Motoristas</a><a href="#checklist">Checklist</a><a href="#roteiro">Roteiro</a><a href="#chat">Chat</a><a href="#sugestoes">Pedir sugestão</a>
+</div></nav>
+<div id="conn" role="status">Conectando aos dados do grupo…</div>
+<div class="me-bar" id="meBar"><span>Você aparece como</span> <button type="button" id="meBtn"><b id="meName">escolher nome</b> · trocar</button></div>
+<div class="name-dlg" id="nameDlg" hidden><form id="nameForm" class="name-box"><h2>Como você se chama?</h2><p>Seu nome aparece para o grupo no chat, nos votos e na checklist. Não precisa de conta nem senha.</p><input id="nameIn" maxlength="30" autocomplete="nickname" placeholder="Seu nome ou apelido" aria-label="Seu nome" required><div class="row"><button type="button" id="nameX">Agora não</button><button type="submit" class="pri">Salvar</button></div></form></div>
+
+<header class="hero" id="visao">
+<svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Pôr do sol sobre o lago Nahuel Huapi, com a cordilheira nevada, uma ilha de ciprestes e a estrada da chegada a Bariloche">
+<defs>
+<linearGradient id="hs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a3c4a"/><stop offset=".38" stop-color="#2f6f7c"/><stop offset=".62" stop-color="#e59a76"/><stop offset=".74" stop-color="#ffcf9e"/></linearGradient>
+<radialGradient id="hg" cx="1060" cy="600" r="420" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff1d0" stop-opacity=".95"/><stop offset=".25" stop-color="#ffcf9e" stop-opacity=".55"/><stop offset="1" stop-color="#ffcf9e" stop-opacity="0"/></radialGradient>
+<linearGradient id="hw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6aa7ae"/><stop offset=".35" stop-color="#2c6f7b"/><stop offset="1" stop-color="#0b3a46"/></linearGradient>
+<linearGradient id="hm1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9b6c4"/><stop offset="1" stop-color="#d9b8a8"/></linearGradient>
+<linearGradient id="hm2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d8fa0"/><stop offset="1" stop-color="#9aa3a6"/></linearGradient>
+<linearGradient id="hm3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#43656f"/><stop offset="1" stop-color="#5a7a7c"/></linearGradient>
+</defs>
+<rect width="1600" height="1000" fill="url(#hs)"/>
+<rect width="1600" height="1000" fill="url(#hg)"/>
+<circle cx="1060" cy="610" r="62" fill="#fff4dc"/>
+<g fill="#ffe2c2" opacity=".55"><ellipse cx="300" cy="300" rx="180" ry="16"/><ellipse cx="420" cy="322" rx="120" ry="10"/><ellipse cx="1280" cy="250" rx="200" ry="14"/><ellipse cx="1180" cy="276" rx="110" ry="9"/></g>
+<path d="M0 640 L110 560 L190 600 L320 470 L420 560 L520 500 L640 590 L760 470 L860 560 L980 520 L1130 610 L1240 500 L1330 560 L1450 450 L1600 540 L1600 700 L0 700Z" fill="url(#hm1)"/>
+<path d="M320 470 L352 498 L338 494 L322 508 L306 496 L292 502Z M760 470 L796 502 L780 498 L762 514 L746 500 L730 506Z M1450 450 L1488 484 L1470 480 L1452 494 L1436 482 L1420 488Z M1240 500 L1266 522 L1252 520 L1240 530 L1228 520Z" fill="#fbf7f4"/>
+<path d="M0 690 L150 600 L260 650 L400 560 L520 640 L640 600 L760 670 L900 590 L1040 660 L1180 610 L1300 670 L1440 600 L1600 650 L1600 730 L0 730Z" fill="url(#hm2)"/>
+<path d="M400 560 L430 584 L416 582 L402 596 L388 584 L372 590Z M900 590 L928 612 L914 610 L900 622 L886 612 L872 616Z M1440 600 L1466 620 L1452 618 L1440 628 L1428 620Z" fill="#eef1f2"/>
+<path d="M400 560 L520 640 L470 640Z M900 590 L1040 660 L980 660Z" fill="#000" opacity=".08"/>
+<path d="M0 740 L120 680 L240 712 L380 650 L500 714 L640 690 L780 736 L940 680 L1080 724 L1240 690 L1380 730 L1600 700 L1600 760 L0 760Z" fill="url(#hm3)"/>
+<rect y="752" width="1600" height="248" fill="url(#hw)"/>
+<g stroke="#ffe7c4" stroke-linecap="round" opacity=".75"><path d="M1010 772 h100" stroke-width="5"/><path d="M990 796 h140" stroke-width="4"/><path d="M1020 822 h80" stroke-width="4"/><path d="M970 852 h180" stroke-width="3"/><path d="M1000 886 h120" stroke-width="3"/></g>
+<g opacity=".25" stroke="#cfe6e8" stroke-width="2" stroke-linecap="round"><path d="M120 800 h60 M300 830 h90 M560 790 h50 M1300 810 h70 M1420 860 h60"/></g>
+<path d="M1180 770 C1230 742 1330 736 1420 760 Z" fill="#1d4a46"/>
+<g fill="#163e3b"><path d="M1236 760 l8 -40 l8 40Z"/><path d="M1254 758 l9 -50 l9 50Z"/><path d="M1276 756 l8 -42 l8 42Z"/><path d="M1300 756 l9 -54 l9 54Z"/><path d="M1324 756 l7 -36 l7 36Z"/><path d="M1350 758 l8 -44 l8 44Z"/></g>
+<path d="M1180 770 C1230 742 1330 736 1420 760" stroke="#ffd2a8" stroke-width="2" fill="none" opacity=".5"/>
+<path d="M0 820 C160 790 320 812 470 800 S700 770 780 790 L780 1000 L0 1000Z" fill="#1d4a46"/>
+<g fill="#12322f"><path d="M40 840 l16 -84 l16 84Z"/><path d="M70 846 l13 -66 l13 66Z"/><path d="M200 812 l15 -76 l15 76Z"/><path d="M230 818 l12 -58 l12 58Z"/><path d="M600 800 l14 -70 l14 70Z"/><path d="M628 804 l11 -52 l11 52Z"/></g>
+<path d="M-40 1010 C140 970 320 930 460 890 S680 820 790 800" stroke="#2a3436" stroke-width="54" fill="none" stroke-linecap="round"/>
+<path d="M-40 1010 C140 970 320 930 460 890 S680 820 790 800" stroke="#f4e6c8" stroke-width="4" fill="none" stroke-dasharray="26 22"/>
+<g transform="translate(420 896) rotate(-14) scale(1.5)">
+<ellipse cx="0" cy="12" rx="42" ry="6" fill="#0d2a2a" opacity=".5"/>
+<path d="M-40 6 L-36 -6 L-20 -10 L-10 -22 L18 -22 L30 -10 L40 -6 L42 6Z" fill="#ff7a59"/>
+<path d="M-8 -19 L16 -19 L25 -10 L-17 -10Z" fill="#cfe9ef"/>
+<path d="M-40 6 L42 6 L40 0 L-38 0Z" fill="#c2462a"/>
+<circle cx="-22" cy="8" r="8" fill="#1b1b1b"/><circle cx="24" cy="8" r="8" fill="#1b1b1b"/>
+<circle cx="-22" cy="8" r="3" fill="#9aa"/><circle cx="24" cy="8" r="3" fill="#9aa"/>
+<rect x="-30" y="-31" width="50" height="8" rx="3" fill="#f4e6c8"/><rect x="-26" y="-36" width="36" height="6" rx="2" fill="#2f6f7c"/>
+</g>
+<path d="M0 1000 L0 930 C80 920 140 950 200 1000Z" fill="#0f2a28"/>
+</svg>
+<div class="top">
+<div>
+<h1>Bariloche de carro</h1>
+<p>De São Leopoldo até o lago Nahuel Huapi em 3 dias, cerca de 2.900 km. Estadia em Bariloche de 28/12/2026 a 04/01/2027.</p>
+<div class="cta"><a href="#rota">Ver a rota</a><a href="#roteiro">Votar nos passeios</a></div>
+</div>
+<div class="glass">
+<p id="countLabel">Faltam para a saída</p>
+<div class="count" id="count"><div><b>–</b><span>dias</span></div><div><b>–</b><span>horas</span></div><div><b>–</b><span>min</span></div></div>
+</div>
+</div>
+</header>
+
+<section class="band"><div class="wrap">
+<h2>O essencial da viagem</h2>
+<div class="big">
+<div><b>~2.900 km</b><span>de 2 a 4 dias de estrada, conforme o cenário</span></div>
+<div><b>7 noites</b><span>reservadas em Bariloche</span></div>
+<div><b>4</b><span>motoristas, turnos de 2 horas</span></div>
+</div>
+<div class="facts">
+<div><small>Hospedagem</small><b>Casa alugada em Bariloche, perto do lago</b></div>
+<div><small>Estadia</small><b>28/12/2026 a 04/01/2027, check-in depois das 15:00</b></div>
+<div><small>Saída</small><b>26/12 de manhã, de São Leopoldo; o horário depende do cenário escolhido</b></div>
+<div><small>Fronteira</small><b>Uruguaiana / Paso de los Libres, no plano atual, chegada por volta das 11:30</b></div>
+<div><small>Fuso</small><b>Argentina e RS no mesmo horário (UTC-3)</b></div>
+</div>
+<p class="lead">A rota mais curta e a mais bonita coincidem até Neuquén. A beleza está nos últimos 200 km, no vale do rio Limay e no Valle Encantado, que ficam no dia 3 com luz de dia.</p>
+</div></section>
+
+<section class="band alt" id="rota"><div class="wrap">
+<div class="scene"><svg viewBox="0 0 1200 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs><linearGradient id="ps" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f8fb0"/><stop offset="1" stop-color="#cfe6ea"/></linearGradient>
+<linearGradient id="pf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9b25a"/><stop offset="1" stop-color="#a87a2c"/></linearGradient></defs>
+<rect width="1200" height="300" fill="url(#ps)"/>
+<circle cx="980" cy="70" r="34" fill="#fff6dc"/>
+<g fill="#fff" opacity=".8"><ellipse cx="240" cy="70" rx="90" ry="18"/><ellipse cx="300" cy="58" rx="60" ry="20"/><ellipse cx="760" cy="96" rx="70" ry="12"/></g>
+<rect y="168" width="1200" height="132" fill="url(#pf)"/>
+<g stroke="#c49a44" stroke-width="3" opacity=".6"><path d="M0 200 L520 172 M0 240 L500 176 M0 290 L480 180 M1200 205 L690 172 M1200 250 L710 176"/></g>
+<path d="M560 168 L640 168 L900 300 L300 300Z" fill="#3b4144"/>
+<path d="M598 172 L602 172 L608 196 L596 196Z M594 214 L606 214 L614 250 L586 250Z M582 272 L618 272 L626 300 L574 300Z" fill="#f4e6c8"/>
+<g stroke="#5a4a2f" stroke-width="3"><path d="M250 300 L260 248 M330 270 L336 232 M400 248 L404 220 M450 232 L452 210 M490 220 L491 204"/></g>
+<g transform="translate(170 170)"><path d="M0 0 L6 -96 L12 0Z" fill="#6c6f70"/><g stroke="#4a4d4e" stroke-width="5" stroke-linecap="round"><path d="M6 -96 L-34 -120 M6 -96 L44 -114 M6 -96 L10 -142 M6 -96 L-22 -62 M6 -96 L36 -66"/></g><circle cx="6" cy="-96" r="6" fill="#2f3233"/></g>
+<g transform="translate(985 196)"><rect x="-26" y="-24" width="52" height="24" fill="#f4f1ea"/><rect x="-32" y="-30" width="64" height="8" fill="#ff7a59"/><rect x="-6" y="-14" width="12" height="14" fill="#5a4a2f"/></g>
+<g transform="translate(640 232) scale(.9)"><path d="M-40 6 L-36 -6 L-20 -10 L-10 -22 L18 -22 L30 -10 L40 -6 L42 6Z" fill="#ff7a59"/><path d="M-8 -19 L16 -19 L25 -10 L-17 -10Z" fill="#cfe9ef"/><circle cx="-22" cy="8" r="8" fill="#1b1b1b"/><circle cx="24" cy="8" r="8" fill="#1b1b1b"/></g>
+</svg><h2>Rota e cenários</h2></div>
+<p class="lead">O planejamento ainda está em revisão. Comparem os três jeitos de fazer a ida, marquem o preferido e ajustem a hora de saída de cada dia: a chegada e os turnos se recalculam.</p>
+<div class="scen" id="scen"></div>
+<h3 id="scenTitle" style="margin-top:32px;font-size:24px"></h3>
+<div class="daytabs" id="daytabs" role="group" aria-label="Destacar dia no mapa"></div>
+<div class="mapbox scroll"><svg id="map" role="img" aria-label="Mapa esquemático da rota de São Leopoldo a Bariloche"></svg></div>
+<p class="note">Mapa esquemático: as cidades estão nas posições reais, e as linhas ligam as paradas em linha reta. Distâncias, tempos e horários de pôr do sol são aproximados.</p>
+<div class="days" id="days"></div>
+<div class="planb" id="planb"><b>Plano B.</b> Se o dia 1 atrasar na fronteira, dá para dormir em Paraná ou até em Concordia e compensar no dia 2 indo até General Acha. O dia 3 continua dentro do horário de check-in.</div>
+</div></section>
+
+<section class="band" id="motoristas"><div class="wrap">
+<div class="scene"><svg viewBox="0 0 1200 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs><linearGradient id="ns" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#071a26"/><stop offset="1" stop-color="#1e3d52"/></linearGradient>
+<linearGradient id="nb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff3c8" stop-opacity=".75"/><stop offset="1" stop-color="#fff3c8" stop-opacity="0"/></linearGradient></defs>
+<rect width="1200" height="300" fill="url(#ns)"/>
+<g id="stars" fill="#fff"></g>
+<path d="M930 60 a34 34 0 1 0 30 50 a28 28 0 1 1 -30 -50Z" fill="#f4ecd2"/>
+<path d="M0 210 L180 170 L330 196 L520 160 L700 194 L900 166 L1060 192 L1200 176 L1200 300 L0 300Z" fill="#102a36"/>
+<rect y="236" width="1200" height="64" fill="#0b1e27"/>
+<path d="M0 262 L1200 252" stroke="#3b4144" stroke-width="30"/>
+<path d="M0 262 L1200 252" stroke="#f4e6c8" stroke-width="2" stroke-dasharray="22 20"/>
+<path d="M532 248 L860 222 L860 282Z" fill="url(#nb)"/>
+<g transform="translate(500 256)"><path d="M-40 6 L-36 -6 L-20 -10 L-10 -22 L18 -22 L30 -10 L40 -6 L42 6Z" fill="#ff7a59"/><path d="M-8 -19 L16 -19 L25 -10 L-17 -10Z" fill="#6b8d99"/><circle cx="-22" cy="8" r="8" fill="#111"/><circle cx="24" cy="8" r="8" fill="#111"/><circle cx="40" cy="-2" r="4" fill="#fff6d0"/></g>
+</svg><h2>Revezamento dos motoristas</h2></div>
+<p class="lead">Turnos de 2 horas. Quem acabou de dirigir vai para o banco de trás dormir; quem pega o próximo turno vai no carona cuidando do mapa. Troquem as letras pelos nomes e ajustem quem dirige cada turno. A tabela segue o cenário aberto na rota.</p>
+<div class="names" id="names"></div>
+<div class="load" id="load"></div>
+<div class="rot" id="rot"></div>
+<ul class="tips">
+<li>Quem dirige o primeiro turno do dia dorme cedo na véspera.</li>
+<li>O motorista com mais experiência em estrada de montanha fica com o trecho final, perto de Bariloche.</li>
+<li>Todo motorista precisa estar com a CNH no carro e com o nome exigido pela seguradora da Carta Verde.</li>
+</ul>
+</div></section>
+
+<section class="band alt" id="checklist"><div class="wrap">
+<h2>Checklist de fronteira e bagagem</h2>
+<p class="lead">Sem a Carta Verde o carro não passa na aduana, então ela é o item mais urgente. Cada pessoa marca os próprios documentos; os itens do carro e as pendências valem para o grupo.</p>
+<div class="cl" id="cl"></div>
+<div class="rules">
+<div><b>Regras que mudam em relação ao Brasil</b><ul><li>Farol baixo ligado o tempo todo, inclusive na cidade.</li><li>Álcool zero ao volante em todo o país.</li><li>Controles policiais frequentes: parar e mostrar documentos e equipamentos com calma.</li></ul></div>
+<div><b>Dicas práticas</b><ul><li>Gasolina comum se chama "Súper". Em La Pampa e Río Negro, abastecer sempre que o tanque chegar à metade.</li><li>Cartão internacional e alguns pesos ou dólares em espécie para postos pequenos e pedágios.</li><li>eSIM ou roaming e mapas offline: o sinal cai no pampa.</li><li>Água e lanche no carro, e casaco à mão no dia 3.</li></ul></div>
+</div>
+<p class="note">As exigências vêm de blogs de viagem e mudam com o tempo. Vale confirmar com a seguradora da Carta Verde e no site oficial da Argentina antes de sair.</p>
+</div></section>
+
+<section class="band" id="roteiro"><div class="wrap">
+<div class="scene"><svg viewBox="0 0 1200 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs><linearGradient id="ls" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fb0d0"/><stop offset="1" stop-color="#e3f3f5"/></linearGradient>
+<linearGradient id="lw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#36b3b0"/><stop offset="1" stop-color="#0d6e78"/></linearGradient></defs>
+<rect width="1200" height="300" fill="url(#ls)"/>
+<path d="M0 170 L140 80 L240 140 L380 50 L500 130 L640 70 L780 150 L920 60 L1060 130 L1200 90 L1200 210 L0 210Z" fill="#8fb1bd"/>
+<path d="M380 50 L408 72 L394 70 L380 82 L366 72 L352 76Z M920 60 L950 84 L934 82 L920 94 L906 84 L892 88Z M640 70 L662 88 L650 86 L640 96 L630 88Z" fill="#fbfdfd"/>
+<path d="M0 200 L200 130 L360 190 L560 120 L760 196 L960 128 L1200 186 L1200 230 L0 230Z" fill="#2f6b4f"/>
+<g fill="#24563f"><path d="M220 160 l10 -40 l10 40Z M250 166 l9 -34 l9 34Z M580 150 l10 -42 l10 42Z M610 158 l8 -30 l8 30Z M980 156 l10 -40 l10 40Z M1010 164 l8 -30 l8 30Z"/></g>
+<path d="M0 222 C200 206 400 232 600 216 S1000 206 1200 220 L1200 300 L0 300Z" fill="url(#lw)"/>
+<g stroke="#e6fbfa" stroke-width="3" stroke-linecap="round" opacity=".6"><path d="M120 250 h70 M420 266 h90 M760 246 h60 M1000 270 h80"/></g>
+<path d="M0 300 L0 266 C120 260 220 280 300 300Z M900 300 C980 276 1100 268 1200 274 L1200 300Z" fill="#1f4a37"/>
+</svg><h2>Roteiro em Bariloche</h2></div>
+<p class="lead">Votem nos passeios, editem e acrescentem ideias. Em cada dia, a opção mais votada fica destacada. Dia de céu limpo vai para mirante ou montanha; dia nublado, para cidade e chocolate.</p>
+<div id="plans"></div>
+<form class="form" id="addPlan">
+<b>Sugerir um passeio</b>
+<div class="two"><select id="pDay" aria-label="Dia"></select><input id="pTitle" maxlength="120" placeholder="Passeio, por exemplo Cerro Otto de teleférico" aria-label="Passeio" required></div>
+<textarea id="pNote" maxlength="400" placeholder="Observação (opcional): reserva, horário, quem topa" aria-label="Observação"></textarea>
+<div><button class="pri" id="pAdd">Adicionar ao roteiro</button></div>
+</form>
+<ul class="tips"><li>Abastecer em Bariloche antes do Siete Lagos e do Tronador: há poucos postos no caminho.</li><li>O motorista do dia não bebe em vinícola ou cervejaria.</li></ul>
+</div></section>
+
+<section class="band alt" id="chat"><div class="wrap">
+<h2>Chat do grupo</h2>
+<p class="lead">Combinem tudo aqui. As mensagens ficam salvas para quem entrar depois.</p>
+<div class="chatbox">
+<div id="msgs" aria-live="polite"><div class="empty" id="chatEmpty">Ainda não há mensagens. Que tal combinar quem leva o extintor?</div></div>
+<form class="send" id="sendForm"><input id="chatIn" maxlength="1000" placeholder="Escreva para o grupo" aria-label="Mensagem" autocomplete="off"><button class="pri" id="chatBtn">Enviar</button></form>
+</div>
+</div></section>
+
+<section class="band" id="sugestoes"><div class="wrap">
+<h2>Pedir sugestão ao Claude</h2>
+<p class="lead">Pergunte sobre restaurantes, passeios ou paradas. O Claude responde com base nos dados desta viagem e no roteiro votado até agora. Horários e preços mudam, então confirmem antes de ir.</p>
+<div class="ask">
+<div>
+<div class="chips" id="chips"></div>
+<textarea id="q" maxlength="600" placeholder="Por exemplo: onde jantar perto da casa no dia 29?" aria-label="Pergunta"></textarea>
+<div class="acts"><button class="pri" id="askBtn">Pedir sugestão</button></div>
+<p class="note" id="askNote"></p>
+</div>
+<div>
+<div id="ans" class="wait" aria-live="polite">A resposta aparece aqui.</div>
+<div class="acts" id="ansActs" hidden><button id="toChat">Mandar no chat</button><button id="copyAns">Copiar</button></div>
+</div>
+</div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+<b>Fontes do planejamento</b>
+<ul>
+<li><a href="https://dicasargentina.com/argentina/como-ir-de-carro-do-brasil-para-a-argentina">Como ir de carro do Brasil para a Argentina (Dicas Argentina)</a></li>
+<li><a href="https://www.ruta0.com/rota/argentina/santa-fe-a-bariloche/">Rota Santa Fe a Bariloche (Ruta 0)</a></li>
+<li><a href="https://www.seguroviagem.srv.br/blog/novas-regras-argentina-seguro-viagem/amp/">Seguro viagem na Argentina (seguroviagem.srv.br)</a></li>
+</ul>
+</div></footer>
+
+<button type="button" class="fab" id="fab" aria-expanded="false" aria-controls="ai"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Falar com o Claude</button>
+<div class="ai" id="ai" hidden role="dialog" aria-label="Falar com o Claude">
+<div class="ai-h"><b>Falar com o Claude</b><button type="button" id="aiX">Fechar</button></div>
+<div class="ai-log" id="aiLog" aria-live="polite"><div class="ai-m bot">Pergunte qualquer coisa da viagem ou peça uma mudança, como "muda a saída do dia 1 para 05:00" ou "põe Cerro Otto na terça". Eu mostro a mudança e você confirma antes de aplicar.</div></div>
+<form id="aiForm"><textarea id="aiIn" rows="2" maxlength="1000" aria-label="Mensagem para o Claude" placeholder="Escreva aqui"></textarea><button class="pri" id="aiGo">Enviar</button></form>
+</div>
+<div class="toast" id="toast" hidden role="status"><span id="toastT"></span><button id="toastB" hidden>Desfazer</button></div>
+
+<script src="config.js"></script>
+<script src="api.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+/* ---------- dados fixos da viagem ---------- */
+const STOPS={
+sl:{n:'São Leopoldo',lat:-29.76,lon:-51.15,l:[0,24,'end']},
+ur:{n:'Uruguaiana',lat:-29.75,lon:-57.09,l:[0,-14,'middle']},
+pa:{n:'Paraná',lat:-31.73,lon:-60.52,l:[10,-6,'start']},
+sf:{n:'Santa Fe',lat:-31.63,lon:-60.70,l:[-10,-8,'end'],b:1},
+vt:{n:'Venado Tuerto',lat:-33.75,lon:-61.97,l:[10,5,'start']},
+gp:{n:'General Pico',lat:-35.66,lon:-63.76,l:[10,5,'start']},
+sr:{n:'Santa Rosa',lat:-36.62,lon:-64.29,l:[10,2,'start'],b:1},
+ga:{n:'General Acha',lat:-37.38,lon:-64.60,l:[10,12,'start']},
+nq:{n:'Neuquén',lat:-38.95,lon:-68.06,l:[0,-14,'middle']},
+pda:{n:'Piedra del Águila',lat:-40.05,lon:-70.07,l:[10,6,'start']},
+br:{n:'Bariloche',lat:-41.13,lon:-71.31,l:[10,18,'start'],b:1}
+};
+const CL=[
+{k:'Pessoas',s:'Cada um marca o seu',p:1,items:[
+['rg','RG emitido há menos de 10 anos, ou passaporte válido'],
+['cnh','CNH válida (motoristas). A Permissão Internacional é recomendada, não obrigatória'],
+['seguro','Seguro viagem com cobertura de saúde: a fronteira tem pedido'],
+['menor','Menores de idade: autorização conforme a regra da Polícia Federal, se houver']]},
+{k:'Carro',s:'Basta uma pessoa marcar',items:[
+['crlv','CRLV em dia, em papel ou digital com acesso offline'],
+['carta','Carta Verde cobrindo de 26/12 até a volta'],
+['autoriz','Se o carro não for de quem dirige: autorização do dono com firma reconhecida']]},
+{k:'Equipamentos exigidos na Argentina',s:'Basta uma pessoa marcar',items:[
+['ext','Extintor dentro da validade'],['tri','Dois triângulos de sinalização'],['kit','Kit de primeiros socorros'],['cabo','Cabo de reboque'],['macaco','Macaco e estepe em bom estado'],['cinto','Cintos em todos os bancos e encosto de cabeça na frente'],['pick','Caminhonete: adesivo de 110 km/h e dois refletivos na traseira']]},
+{k:'Pendências do grupo',s:'Decisões em aberto',items:[
+['q-carro','Qual carro vai, e se é caminhonete'],['q-nomes','Nomes dos 4 motoristas no revezamento'],['q-carta','Carta Verde contratada com os motoristas cobertos'],['q-seguro','Seguro viagem de todos'],['q-pernoite','Escolher o cenário da ida e reservar os pernoites na estrada'],['q-volta','Rota e datas da volta a partir de 04/01'],['q-orc','Orçamento de combustível, pedágios e hospedagem no caminho']]}
+];
+const STAY=[['2026-12-28','Seg 28/12'],['2026-12-29','Ter 29/12'],['2026-12-30','Qua 30/12'],['2026-12-31','Qui 31/12'],['2027-01-01','Sex 01/01'],['2027-01-02','Sáb 02/01'],['2027-01-03','Dom 03/01'],['2027-01-04','Seg 04/01']];
+const PLAN0=[
+['2026-12-28','Chegada, mercado e descanso','Compras de Réveillon já nesse dia'],
+['2026-12-29','Circuito Chico + Cerro Campanario + Llao Llao','Perto de casa, bom para se recuperar da estrada'],
+['2026-12-30','Camino de los Siete Lagos até San Martín de los Andes, por Villa La Angostura','Dia inteiro, ~200 km por trecho; a estrada mais bonita da viagem'],
+['2026-12-31','Centro Cívico, chocolaterias, Cerro Otto','Dia leve; Réveillon à noite'],
+['2027-01-01','Dia livre: praia de lago (Playa Bonita, Villa Tacul)','Muita coisa fechada no feriado'],
+['2027-01-02','Cerro Catedral: teleférico e trilhas',''],
+['2027-01-02','Barco para Isla Victoria e Bosque de Arrayanes','Barco precisa de reserva'],
+['2027-01-03','Cerro Tronador e Pampa Linda','A estrada tem horários de mão única; conferir antes'],
+['2027-01-03','Colonia Suiza',''],
+['2027-01-04','Check-out e início da volta','Ver pendências']
+];
+const dayLabel=d=>(STAY.find(s=>s[0]===d)||[d,d])[1];
+
+/* ---------- estado ---------- */
+const S={db:null,user:null,me:null,canWrite:false,names:{},drivers:{A:'',B:'',C:'',D:''},rot:{},rotLoaded:false,ticks:{},plans:null,votes:{},chat:[],sample:null,hl:0};
+const drv=k=>S.drivers[k]||('Motorista '+k);
+const nm=id=>id===S.me?'Você':((window.PUB&&PUB.nameOf(id))||S.names[id]||'Alguém');
+let nameBusy=false;
+async function needNames(ids){
+  if(!S.user||!S.user.profiles)return;
+  const miss=[...new Set(ids)].filter(i=>i&&!(i in S.names));
+  if(!miss.length||nameBusy)return;
+  nameBusy=true;
+  try{const ps=await S.user.profiles(miss);for(const i of miss)S.names[i]=(ps&&ps[i]&&ps[i].name)||'';}catch(e){}
+  nameBusy=false;
+  renderTicks();renderPlans();renderChat();
+}
+/* não refaz um bloco enquanto alguém digita nele */
+const later=new Set();
+function safe(el,fn){if(el.contains(document.activeElement)&&document.activeElement.matches('input,textarea,select')){later.add(fn);return;}fn();}
+document.addEventListener('focusout',()=>setTimeout(()=>{for(const f of [...later]){later.delete(f);f();}},50));
+
+const toastEl=$('#toast');let toastTimer;
+function toast(t,undo){
+  $('#toastT').textContent=t;const b=$('#toastB');b.hidden=!undo;b.onclick=()=>{toastEl.hidden=true;undo&&undo();};
+  toastEl.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.hidden=true,undo?7000:4000);
+}
+function failed(e){
+  if(e&&e.code==='invalid_argument'){S.canWrite=false;applyWrite();toast('Não deu para salvar agora. Tente de novo.');}
+  else if(e&&e.code==='no_name')toast('Escolha um nome para participar. Ele aparece para o grupo.');
+  else if(e&&e.code==='busy')toast('Muita gente salvando ao mesmo tempo. Tente de novo em alguns segundos.');
+  else if(e&&e.code==='quota_exceeded')toast('O espaço de dados do site está cheio.');
+  else toast('Não deu para salvar agora. Tente de novo.');
+}
+const conn=$('#conn');
+function setConn(t){conn.textContent=t||'';conn.hidden=!t;}
+
+/* ---------- cenários da ida ---------- */
+const COL=['var(--d1)','var(--d2)','var(--d3)','var(--d4)'];
+/* nascer e pôr do sol aproximados no fim de dezembro, horário UTC-3 */
+const SUN={sl:['05:30','20:00'],ur:['05:50','19:45'],pa:['06:00','20:05'],sf:['06:00','20:05'],vt:['06:00','20:20'],gp:['06:00','20:30'],sr:['06:00','20:35'],ga:['06:00','20:40'],nq:['06:05','21:00'],pda:['06:05','21:10'],br:['06:05','21:20']};
+const N_D1=['Estradas: BR-386 e BR-290 até Uruguaiana; RN-14 e RN-127 até Paraná, túnel subfluvial até Santa Fe.',
+'Fronteira: chegar à ponte por volta das 11:30, antes da fila da tarde. O 26/12 pode ter movimento de fim de ano.',
+'Paradas: café em São Gabriel ou Rosário do Sul; almoço rápido em Uruguaiana; abastecer no Brasil.',
+'Trecho mais longo da viagem. O revezamento a cada 2 horas é o que torna isso viável.'];
+const N_D2=['Estradas: autopista Rosario–Santa Fe, RN-33 até Venado Tuerto, RP-4 e RP-102 por General Pico, RN-35 até Santa Rosa.',
+'Sair cedo para cruzar o pampa antes do calor da tarde, que passa de 35 °C.',
+'Postos: Venado Tuerto (km ~340) e General Pico (km ~670).'];
+const N_D3=['Estradas: RN-35 e RN-152 por General Acha, RP-20, RN-151 até Neuquén, RN-22 e RN-237 pelo vale do Limay.',
+'Encher o tanque em General Acha: depois são cerca de 290 km sem posto até Catriel, e 170 km entre Arroyito e Piedra del Águila.',
+'De Piedra del Águila em diante: Valle Encantado e chegada pelo lago Nahuel Huapi, com a melhor luz entre 17:00 e 18:00.',
+'Há relatos recentes de buracos na RN-151 e na RN-237 perto de Piedra del Águila. Velocidade menor nesses trechos.'];
+const SC={
+a:{n:'Sem descanso',sub:'Direto, revezando ao volante, sem hotel no caminho',legs:[
+ {k:'a1',date:'2026-12-26',t:'São Leopoldo a Bariloche, direto',km:'~2.890 km',drive:35*60,stop:300,stops:['sl','ur','pa','sf','vt','gp','sr','ga','nq','pda','br'],notes:[
+ 'Mesmas estradas dos outros cenários, sem pernoite.',
+ 'As paradas somam cerca de 5 horas: fronteira, refeições e combustível.',
+ 'De noite, abastecer sempre que o tanque chegar à metade, principalmente em La Pampa e Río Negro.',
+ 'O trecho bonito, do vale do Limay ao lago Nahuel Huapi, só vale a pena com luz do dia.']}],
+ pros:['O jeito mais rápido: cerca de 40 horas de porta a porta','Nenhum hotel na estrada para reservar ou pagar'],
+ cons:['Cerca de 40 horas sem cama: no banco de trás se descansa mal','Pelo menos uma noite inteira dirigindo, com trechos de pampa sem posto','Pouca margem para cansaço do motorista']},
+b:{n:'Pouco descanso',sub:'O plano atual: 3 dias, com 2 pernoites',legs:[
+ {k:'d1',date:'2026-12-26',t:'São Leopoldo a Santa Fe',km:'~1.130 km',drive:14*60,stop:120,stops:['sl','ur','pa','sf'],notes:N_D1},
+ {k:'d2',date:'2026-12-27',t:'Santa Fe a Santa Rosa',km:'~830 km',drive:10*60,stop:60,stops:['sf','vt','gp','sr'],notes:[...N_D2,'Dia mais leve, bom para descansar do dia 1.']},
+ {k:'d3',date:'2026-12-28',t:'Santa Rosa a Bariloche',km:'~930 km',drive:11*60,stop:90,stops:['sr','ga','nq','pda','br'],notes:N_D3}],
+ pros:['Chega em 28/12, no dia do check-in, sem perder diária','Duas noites de cama, em Santa Fe e em Santa Rosa'],
+ cons:['Primeiro dia longo, cerca de 16 horas na estrada','Pouca folga para atraso na fronteira ou um pneu furado']},
+c:{n:'Confortável',sub:'4 dias, com 3 pernoites e dias mais curtos no começo',legs:[
+ {k:'c1',date:'2026-12-26',t:'São Leopoldo a Uruguaiana',km:'~640 km',drive:8*60,stop:90,stops:['sl','ur'],notes:[
+ 'BR-386 e BR-290 até Uruguaiana, sem pressa.',
+ 'Dormir no lado brasileiro e cruzar a ponte logo cedo no dia seguinte.',
+ 'Abastecer no Brasil antes de dormir.']},
+ {k:'c2',date:'2026-12-27',t:'Uruguaiana a Santa Fe',km:'~490 km',drive:330,stop:120,stops:['ur','pa','sf'],notes:[
+ 'Fronteira de manhã, com calma; as paradas incluem cerca de 1 hora para a aduana.',
+ 'RN-14 e RN-127 até Paraná, túnel subfluvial até Santa Fe.',
+ 'Dia curto: chega no começo da tarde e dá para descansar.']},
+ {k:'c3',date:'2026-12-28',t:'Santa Fe a Santa Rosa',km:'~830 km',drive:10*60,stop:60,stops:['sf','vt','gp','sr'],notes:N_D2},
+ {k:'c4',date:'2026-12-29',t:'Santa Rosa a Bariloche',km:'~930 km',drive:11*60,stop:90,stops:['sr','ga','nq','pda','br'],notes:N_D3}],
+ pros:['Fronteira de manhã, descansados, depois de uma noite em Uruguaiana','Os dois primeiros dias têm de 7 a 10 horas na estrada','Mais folga para imprevistos'],
+ cons:['Chega em 29/12: a noite de 28/12, já reservada em Bariloche, fica sem uso','Uma diária a mais de hotel na estrada','Os dois últimos dias continuam longos, de 11 a 12 horas']}
+};
+const DEP0={a1:'06:00',d1:'04:00',d2:'07:00',d3:'05:30',c1:'08:00',c2:'07:00',c3:'07:00',c4:'05:30'};
+const DEFROT={d1:'ABCDABCD',d2:'CDABCD',d3:'BADCBAD'};
+const WD=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const p2=n=>String(n).padStart(2,'0');
+const loc=d=>new Date(d.getTime()-3*36e5);
+const hm=d=>{const l=loc(d);return p2(l.getUTCHours())+':'+p2(l.getUTCMinutes());};
+const dm=d=>{const l=loc(d);return p2(l.getUTCDate())+'/'+p2(l.getUTCMonth()+1);};
+const dmy=d=>WD[loc(d).getUTCDay()]+' '+dm(d);
+const iso=d=>{const l=loc(d);return l.getUTCFullYear()+'-'+p2(l.getUTCMonth()+1)+'-'+p2(l.getUTCDate());};
+const at=(date,t)=>new Date(`${date}T${t}:00-03:00`);
+const mins=t=>{const [h,m]=String(t).split(':').map(Number);return h*60+m;};
+const dur=m=>{const h=Math.floor(m/60),r=Math.round(m%60);return r?`${h} h ${p2(r)}`:`${h} h`;};
+const okT=t=>/^([01]\d|2[0-3]):[0-5]\d$/.test(String(t));
+const CHECKIN=at('2026-12-28','15:00');
+S.dep={...DEP0};S.scen='b';S.view=null;S.schedLoaded=false;
+const depOf=k=>okT(S.dep[k])?S.dep[k]:DEP0[k];
+const view=()=>S.view||S.scen;
+function legInfo(L,last){
+  const total=L.drive+L.stop,dep=at(L.date,depOf(L.k)),arr=new Date(dep.getTime()+total*6e4);
+  const start=L.stops[0],end=L.stops[L.stops.length-1],long=total>20*60;
+  let light;
+  if(long){
+    let dark=0;
+    for(let t=dep.getTime();t<arr.getTime();t+=6e5){const l=loc(new Date(t)),m=l.getUTCHours()*60+l.getUTCMinutes();if(m>=mins('20:30')||m<mins('06:00'))dark+=10;}
+    light=dark?{cls:dark>240?'bad':'warn',txt:`cerca de ${Math.round(dark/60)} h na estrada no escuro`}:{cls:'ok',txt:'tudo com luz do dia'};
+  }else{
+    const gap=(at(iso(arr),SUN[end][1])-arr)/6e4;
+    light=gap>=45?{cls:'ok',txt:'chega com luz do dia'}:gap>=0?{cls:'warn',txt:`chega perto do pôr do sol, por volta das ${SUN[end][1]}`}:{cls:'bad',txt:`chega depois do pôr do sol, por volta das ${SUN[end][1]}`};
+  }
+  const lines=[];let ci=null;
+  if(!long&&dep<at(L.date,SUN[start][0]))lines.push(`Começa no escuro: o sol nasce por volta das ${SUN[start][0]}.`);
+  if(last){
+    if(arr<CHECKIN){
+      const ideal=new Date(CHECKIN.getTime()-total*6e4);
+      ci={cls:'warn',txt:'chega antes do check-in'};
+      lines.push(`O check-in é às 15:00 de 28/12. Para chegar nessa hora, a saída seria por volta das ${hm(ideal)} de ${dmy(ideal)}; saindo antes, precisa de uma noite extra em Bariloche ou de esperar.`);
+    }else if(iso(arr)>'2026-12-28')lines.push('Chega depois de 28/12: a noite de 28/12, já reservada em Bariloche, fica sem uso.');
+  }
+  return {dep,arr,total,light,lines,ci,long};
+}
+const legsOf=id=>SC[id].legs.map((L,i,a)=>({L,I:legInfo(L,i===a.length-1)}));
+
+/* preferência de cenário: fica em votes/{eu}.v como sc-a, sc-b ou sc-c */
+function prefTally(){const t={};for(const v of Object.values(S.votes))for(const [k,n] of Object.entries(v||{}))if(k.startsWith('sc-')&&n===1){const id=k.slice(3);t[id]=(t[id]||0)+1;}return t;}
+const myPref=()=>{const v=S.votes[S.me]||{};const k=Object.keys(v).find(x=>x.startsWith('sc-')&&v[x]===1);return k?k.slice(3):null;};
+function renderScen(){
+  const t=prefTally(),my=myPref(),w=S.canWrite&&!!S.db;
+  $('#scen').innerHTML=Object.entries(SC).map(([id,s])=>{
+    const ls=legsOf(id),f=ls[0].I,l=ls[ls.length-1].I;
+    const nights=s.legs.slice(0,-1).map(L=>STOPS[L.stops[L.stops.length-1]].n);
+    const maxDay=Math.max(...ls.map(x=>x.I.total)),chosen=S.scen===id,viewing=view()===id;
+    return `<article class="sc${chosen?' chosen':''}${viewing?' viewing':''}">
+<div class="sc-h"><h3>${s.n}</h3>${chosen?'<span class="pill ok">plano do grupo</span>':''}</div>
+<p class="sub">${s.sub}</p>
+<dl><div><dt>Saída</dt><dd>${dmy(f.dep)}, ${hm(f.dep)}</dd></div><div><dt>Chegada</dt><dd>${dmy(l.arr)}, ${hm(l.arr)}</dd></div>
+<div><dt>Pernoites</dt><dd>${nights.length?esc(nights.join(', ')):'nenhum'}</dd></div><div><dt>Dia mais longo</dt><dd>${dur(maxDay)} na estrada</dd></div></dl>
+${l.ci?`<p style="margin:6px 0"><span class="pill warn" style="margin:0">${l.ci.txt}</span></p>`:''}
+<ul class="pc">${s.pros.map(x=>`<li class="pro">${x}</li>`).join('')}${s.cons.map(x=>`<li class="con">${x}</li>`).join('')}</ul>
+<div class="acts"><button type="button" data-v="${id}" aria-pressed="${viewing}">${viewing?'Aberto abaixo':'Ver detalhes'}</button>
+<button type="button" data-p="${id}" aria-pressed="${my===id}" ${w&&S.me?'':'disabled'}>Prefiro este · ${t[id]||0}</button>
+${w&&!chosen?`<button type="button" data-c="${id}">Definir como plano do grupo</button>`:''}</div></article>`;}).join('');
+}
+$('#scen').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.v){S.view=b.dataset.v;renderScen();renderView();$('#scenTitle').scrollIntoView({behavior:'smooth',block:'start'});return;}
+  if(!S.db)return;
+  if(b.dataset.p&&S.me){const id=b.dataset.p,mine=myPref(),v={...(S.votes[S.me]||{})};
+    for(const k of Object.keys(v))if(k.startsWith('sc-'))delete v[k];if(mine!==id)v['sc-'+id]=1;
+    S.votes={...S.votes,[S.me]:v};renderScen();voteBusy=voteBusy.then(()=>S.db.doc('votes/'+S.me).set({v})).catch(failed);}
+  else if(b.dataset.c){const id=b.dataset.c,prev=S.scen;
+    try{await S.db.doc('config/scenario').set({id});S.view=null;
+      toast(`"${SC[id].n}" agora é o plano do grupo.`,async()=>{try{await S.db.doc('config/scenario').set({id:prev});}catch(err){failed(err);}});}catch(err){failed(err);}}
+});
+function renderView(){
+  const id=view(),s=SC[id],ls=legsOf(id),multi=ls.length>1,w=S.canWrite&&!!S.db&&S.schedLoaded;
+  if(S.hl>ls.length)S.hl=0;
+  $('#scenTitle').textContent='Detalhes: '+s.n+(id===S.scen?', o plano do grupo':'');
+  $('#daytabs').innerHTML=multi?['Todos os dias',...ls.map((x,i)=>'Dia '+(i+1)+' · '+dm(x.I.dep))].map((t,i)=>`<button type="button" data-d="${i}" aria-pressed="${i===S.hl}">${t}</button>`).join(''):'';
+  safe($('#days'),()=>{
+    $('#days').innerHTML=ls.map(({L,I},i)=>`<article class="day" style="--c:${COL[i]}"><h3>${multi?'Dia '+(i+1)+' · ':''}${dmy(I.dep)}</h3><p style="margin:4px 0 0;font-weight:600">${L.t}</p>
+<div class="meta"><span><b>${L.km}</b></span><span><b>${dur(L.drive)}</b> dirigindo</span><span><b>${dur(L.stop)}</b> de paradas</span></div>
+<div class="sched"><label for="dep-${L.k}">Saída <input type="time" id="dep-${L.k}" data-k="${L.k}" value="${depOf(L.k)}" step="300" ${w?'':'disabled'}></label>
+<div class="arr">Chegada prevista: <b>${iso(I.arr)!==L.date?dmy(I.arr)+', ':''}${hm(I.arr)}</b> <span class="pill ${I.light.cls}">${I.light.txt}</span>${I.ci?` <span class="pill warn">${I.ci.txt}</span>`:''}</div>
+${I.lines.map(x=>`<div class="small">${x}</div>`).join('')}</div>
+<ul>${L.notes.map(n=>`<li>${n}</li>`).join('')}</ul></article>`).join('');
+  });
+  $('#planb').hidden=id!=='b';
+  drawMap();renderRot();renderLoad();
+}
+$('#days').addEventListener('change',async e=>{
+  const k=e.target.dataset&&e.target.dataset.k,v=e.target.value;if(!k||!(k in DEP0)||!S.db)return;
+  if(!okT(v)){e.target.value=depOf(k);return;}
+  S.dep={...S.dep,[k]:v};renderScen();renderView();tick();
+  try{await S.db.doc('config/schedule').set({dep:{...S.dep}});}catch(err){failed(err);}
+});
+$('#daytabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.hl=+b.dataset.d;
+  for(const x of $('#daytabs').children)x.setAttribute('aria-pressed',x===b);drawMap();});
+
+/* ---------- contagem ---------- */
+const T2=new Date('2027-01-04T12:00:00-03:00');
+function tick(){
+  const ls=legsOf(S.scen),T0=ls[0].I.dep,T1=ls[ls.length-1].I.arr;
+  const now=new Date(),c=$('#count'),lb=$('#countLabel');
+  if(now<T0){lb.textContent=`Faltam para a saída, ${dm(T0)} às ${hm(T0)}`;const ms=T0-now,d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);
+    c.innerHTML=[[d,'dias'],[h,'horas'],[m,'min']].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');}
+  else if(now<T1){lb.textContent='Na estrada';c.innerHTML=`<div><b>Boa viagem</b><span>chegada prevista ${dm(T1)} às ${hm(T1)}</span></div>`;}
+  else if(now<T2){lb.textContent='Em Bariloche';c.innerHTML='<div><b>Aproveitem</b><span>check-out em 04/01</span></div>';}
+  else{lb.textContent='Viagem concluída';c.innerHTML='<div><b>Até a próxima</b><span></span></div>';}
+}
+setInterval(tick,30000);
+
+/* ---------- mapa ---------- */
+const svg=$('#map');
+function drawMap(){
+  const s=SC[view()],W=Math.max(svg.clientWidth,560),pad=26,lat0=Math.cos(35*Math.PI/180);
+  const lons=Object.values(STOPS).map(x=>x.lon),lats=Object.values(STOPS).map(x=>x.lat);
+  const minL=Math.min(...lons)-0.6,maxL=Math.max(...lons)+0.4,maxA=Math.max(...lats)+0.6,minA=Math.min(...lats)-0.6;
+  const k=(W-2*pad)/((maxL-minL)*lat0),H=Math.round((maxA-minA)*k+2*pad);
+  const P=x=>[pad+(x.lon-minL)*lat0*k,pad+(maxA-x.lat)*k];
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';
+  let out='';
+  const [bx,by]=P(STOPS.br);
+  for(const [dx,dy,z] of [[-46,-18,22],[-30,-34,30],[-12,-20,20],[-58,6,18]])
+    out+=`<path d="M${bx+dx-z} ${by+dy+z*.8} L${bx+dx} ${by+dy-z*.6} L${bx+dx+z} ${by+dy+z*.8}Z" fill="var(--soft)" stroke="var(--line)"/>`;
+  out+=`<text x="${bx-40}" y="${by+42}" text-anchor="middle" style="fill:var(--mut);font-size:13px">Andes</text>`;
+  s.legs.forEach((L,i)=>{const on=!S.hl||S.hl===i+1;const pts=L.stops.map(id=>P(STOPS[id]).map(v=>v.toFixed(1)).join(',')).join(' ');
+    out+=`<polyline points="${pts}" fill="none" stroke="${COL[i]}" stroke-width="${on?6:3}" stroke-linecap="round" stroke-linejoin="round" opacity="${on?1:.25}"/>`;});
+  const night=new Set(s.legs.slice(0,-1).map(L=>L.stops[L.stops.length-1]));
+  const used=[...new Set(s.legs.flatMap(L=>L.stops))];
+  for(const id of used){const st=STOPS[id],[x,y]=P(st),big=night.has(id)||id==='sl'||id==='br';
+    const on=!S.hl||s.legs[S.hl-1].stops.includes(id);
+    out+=`<g opacity="${on?1:.35}"><circle cx="${x}" cy="${y}" r="${big?7:5}" fill="var(--card)" stroke="var(--ink)" stroke-width="2.5"/>
+<text x="${x+st.l[0]}" y="${y+st.l[1]}" text-anchor="${st.l[2]}" class="${big?'lbl-b':''}">${esc(st.n)}${night.has(id)?' (pernoite)':''}</text></g>`;}
+  svg.innerHTML=out;
+}
+const mapObs=new ResizeObserver(drawMap);mapObs.observe(svg);
+
+/* ---------- motoristas ---------- */
+const LET=['A','B','C','D'];
+function renderNames(){
+  safe($('#names'),()=>{$('#names').innerHTML=LET.map(k=>`<label>Motorista ${k}<input id="drv-${k}" maxlength="30" value="${esc(S.drivers[k])}" placeholder="Nome de ${k}" ${S.canWrite?'':'disabled'}></label>`).join('');});
+}
+$('#names').addEventListener('change',async e=>{
+  const k=e.target.id.replace('drv-','');if(!LET.includes(k)||!S.db)return;
+  const v=e.target.value.trim().slice(0,30);if(v===S.drivers[k])return;S.drivers[k]=v;
+  try{await S.db.doc('config/drivers').set({...S.drivers});}catch(err){failed(err);}
+  renderRot();renderLoad();
+});
+/* turnos de 2 horas ao volante; as paradas ficam distribuídas entre os turnos */
+function shiftsOf(id){
+  let c=0;
+  return legsOf(id).map(({L,I})=>{
+    const n=Math.ceil(L.drive/120),gap=n>1?L.stop/(n-1):0,saved=S.rot[L.k]||[],out=[];
+    for(let j=0;j<n;j++){
+      const a=new Date(I.dep.getTime()+j*(120+gap)*6e4),len=Math.min(120,L.drive-j*120);
+      const def=(DEFROT[L.k]&&DEFROT[L.k][j])||LET[c%4];
+      out.push({a,b:new Date(a.getTime()+len*6e4),len,d:LET.includes(saved[j])?saved[j]:def});c++;
+    }
+    return {L,I,out};
+  });
+}
+function renderRot(){
+  const id=view(),multi=SC[id].legs.length>1;
+  safe($('#rot'),()=>{
+    $('#rot').innerHTML=shiftsOf(id).map(({L,I,out},i)=>{const cross=iso(I.arr)!==L.date;
+      return `<section><h3>${multi?'Dia '+(i+1)+' · ':''}${dmy(I.dep)}${cross?' a '+dm(I.arr):''}</h3>${out.map((s,j)=>{const t=(cross?dm(s.a)+' ':'')+hm(s.a)+'–'+hm(s.b);
+      return `<div class="shift"><span>${t}</span><select id="rot-${L.k}-${j}" data-k="${L.k}" data-j="${j}" aria-label="Motorista do turno ${t}" ${S.canWrite&&S.rotLoaded?'':'disabled'}>${LET.map(l=>`<option value="${l}" ${s.d===l?'selected':''}>${esc(drv(l))}</option>`).join('')}</select></div>`;}).join('')}</section>`;}).join('');
+  });
+}
+function renderLoad(){
+  const tot={A:0,B:0,C:0,D:0};
+  for(const {out} of shiftsOf(view()))for(const s of out)tot[s.d]+=s.len/60;
+  const mx=Math.max(...Object.values(tot),1);
+  $('#load').innerHTML=`<b>Horas ao volante na ida, cenário ${SC[view()].n.toLowerCase()}</b>`+LET.map(l=>`<div class="row"><span>${esc(drv(l))}</span><div class="bar"><i style="width:${(tot[l]/mx*100).toFixed(0)}%"></i></div><span>${tot[l].toFixed(1).replace('.0','').replace('.',',')} h</span></div>`).join('');
+}
+$('#rot').addEventListener('change',async e=>{
+  const sel=e.target;if(!sel.dataset.k||!S.db)return;
+  const key=sel.dataset.k,j=+sel.dataset.j,leg=shiftsOf(view()).find(x=>x.L.k===key);if(!leg)return;
+  const list=leg.out.map(s=>s.d);list[j]=sel.value;S.rot={...S.rot,[key]:list};renderLoad();
+  try{await S.db.doc('rotation/'+key).set({shifts:list.map(d=>({d}))});}catch(err){failed(err);}
+});
+
+/* ---------- checklist ---------- */
+function renderTicks(){
+  const by={};for(const [u,items] of Object.entries(S.ticks))for(const [k,v] of Object.entries(items||{}))if(v)(by[k]=by[k]||[]).push(u);
+  const mine=S.ticks[S.me]||{};
+  safe($('#cl'),()=>{
+    $('#cl').innerHTML=CL.map(g=>`<section><h3>${g.k}<small>${g.s}</small></h3>${g.items.map(([id,t])=>{const w=by[id]||[];const done=g.p?!!mine[id]:w.length>0;
+      return `<div class="item ${done?'done':''}"><input type="checkbox" id="ck-${id}" data-id="${id}" ${mine[id]?'checked':''} ${S.canWrite&&S.me?'':'disabled'}><div><label for="ck-${id}">${esc(t)}</label>${w.length?`<div class="who">${w.map(u=>`<span>${esc(nm(u))}</span>`).join('')}</div>`:''}</div></div>`;}).join('')}</section>`).join('');
+  });
+  needNames(Object.keys(S.ticks));
+}
+let tickBusy=Promise.resolve();
+$('#cl').addEventListener('change',e=>{
+  const id=e.target.dataset.id;if(!id||!S.db||!S.me)return;
+  const items={...(S.ticks[S.me]||{})};if(e.target.checked)items[id]=true;else delete items[id];
+  S.ticks={...S.ticks,[S.me]:items};renderTicks();
+  tickBusy=tickBusy.then(()=>S.db.doc('ticks/'+S.me).set({items})).catch(failed);
+});
+
+/* ---------- roteiro ---------- */
+$('#pDay').innerHTML=STAY.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
+let editing=null;
+function tally(){const t={};for(const [u,v] of Object.entries(S.votes))for(const [p,n] of Object.entries(v||{}))if(!p.startsWith('sc-')&&(n===1||n===-1))t[p]=(t[p]||0)+n;return t;}
+function renderPlans(){
+  const box=$('#plans');
+  safe(box,()=>{
+    if(S.plans===null){
+      box.innerHTML=STAY.map(([d,l])=>{const ps=PLAN0.filter(p=>p[0]===d);if(!ps.length)return '';
+        return `<div class="pday"><h3>${l}</h3>${ps.map(p=>`<div class="plan"><div class="vote"><b>·</b></div><div><b>${esc(p[1])}</b>${p[2]?`<p>${esc(p[2])}</p>`:''}</div></div>`).join('')}</div>`;}).join('');
+      return;}
+    if(!S.plans.length){box.innerHTML='<div class="empty">O roteiro ainda está vazio. Use o campo abaixo para sugerir o primeiro passeio.</div>';return;}
+    const t=tally(),my=S.votes[S.me]||{};
+    box.innerHTML=STAY.map(([d,l])=>{
+      const ps=S.plans.filter(p=>p.day===d).sort((a,b)=>(t[b.id]||0)-(t[a.id]||0)||(a.at||0)-(b.at||0));
+      if(!ps.length)return `<div class="pday"><h3>${l}<small>nada planejado</small></h3></div>`;
+      const best=ps.length>1&&(t[ps[0].id]||0)>(t[ps[1].id]||0)?ps[0].id:null;
+      return `<div class="pday"><h3>${l}${ps.length>1?`<small>${ps.length} opções</small>`:''}</h3>${ps.map(p=>{
+        if(editing===p.id)return `<div class="plan"><div></div><div class="form" style="margin:0;padding:0;border:0">
+<select id="e-day">${STAY.map(([v,x])=>`<option value="${v}" ${v===p.day?'selected':''}>${x}</option>`).join('')}</select>
+<input id="e-title" maxlength="120" value="${esc(p.title)}" aria-label="Passeio">
+<textarea id="e-note" maxlength="400" aria-label="Observação">${esc(p.note||'')}</textarea>
+<div class="acts"><button type="button" class="pri" data-a="save" data-id="${esc(p.id)}">Salvar</button><button type="button" data-a="cancel">Cancelar</button></div></div></div>`;
+        const v=my[p.id]||0;
+        return `<div class="plan ${best===p.id?'top':''}"><div class="vote"><button type="button" data-a="up" data-id="${esc(p.id)}" aria-pressed="${v===1}" aria-label="Votar a favor" ${S.canWrite&&S.me?'':'disabled'}>▲</button><b>${t[p.id]||0}</b><button type="button" data-a="down" data-id="${esc(p.id)}" aria-pressed="${v===-1}" aria-label="Votar contra" ${S.canWrite&&S.me?'':'disabled'}>▼</button></div>
+<div><b>${esc(p.title)}</b>${best===p.id?' <small style="color:var(--accink);font-weight:600">mais votado</small>':''}${p.note?`<p>${esc(p.note)}</p>`:''}${p.by?`<div class="by">sugerido por ${esc(nm(p.by))}</div>`:''}
+${S.canWrite?`<div class="acts"><button type="button" data-a="edit" data-id="${esc(p.id)}">Editar</button><button type="button" data-a="del" data-id="${esc(p.id)}">Remover</button></div>`:''}</div></div>`;}).join('')}</div>`;
+    }).join('');
+  });
+  if(S.plans)needNames(S.plans.map(p=>p.by));
+}
+let voteBusy=Promise.resolve();
+$('#plans').addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-a]');if(!b||!S.db)return;const a=b.dataset.a,id=b.dataset.id;
+  if(a==='up'||a==='down'){if(!S.me)return;const v={...(S.votes[S.me]||{})};const n=a==='up'?1:-1;if(v[id]===n)delete v[id];else v[id]=n;
+    S.votes={...S.votes,[S.me]:v};renderPlans();voteBusy=voteBusy.then(()=>S.db.doc('votes/'+S.me).set({v})).catch(failed);}
+  else if(a==='edit'){editing=id;renderPlans();const f=$('#e-title');f&&f.focus();}
+  else if(a==='cancel'){editing=null;document.activeElement.blur();renderPlans();}
+  else if(a==='save'){const p=S.plans.find(x=>x.id===id);const title=$('#e-title').value.trim().slice(0,120);if(!p||!title)return;
+    const data={day:$('#e-day').value,title,note:$('#e-note').value.trim().slice(0,400),by:p.by||S.me||'',at:p.at||Date.now()};
+    editing=null;document.activeElement.blur();
+    try{await S.db.doc('plans/'+id).set(data);}catch(err){failed(err);}renderPlans();}
+  else if(a==='del'){const p=S.plans.find(x=>x.id===id);if(!p)return;const {id:_,...data}=p;
+    try{await S.db.doc('plans/'+id).delete();toast('Passeio removido.',async()=>{try{await S.db.doc('plans/'+id).set(data);}catch(err){failed(err);}});}catch(err){failed(err);}}
+});
+$('#addPlan').addEventListener('submit',async e=>{
+  e.preventDefault();if(!S.db)return;const title=$('#pTitle').value.trim().slice(0,120);if(!title)return;
+  const data={day:$('#pDay').value,title,note:$('#pNote').value.trim().slice(0,400),by:S.me||'',at:Date.now()};
+  try{await S.db.doc('plans/'+newId()).set(data);$('#pTitle').value='';$('#pNote').value='';toast('Passeio adicionado em '+dayLabel(data.day)+'.');}catch(err){failed(err);}
+});
+
+/* ---------- chat ---------- */
+const fmtT=ms=>{const d=new Date(ms);return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});};
+function renderChat(){
+  const box=$('#msgs');const atEnd=box.scrollHeight-box.scrollTop-box.clientHeight<60;
+  if(!S.chat.length){box.innerHTML='<div class="empty">Ainda não há mensagens. Que tal combinar quem leva o extintor?</div>';return;}
+  box.innerHTML=S.chat.map(m=>`<div class="msg ${m.ai?'ai':m.by===S.me?'me':''}"><div class="h"><span>${m.ai?'Sugestão do Claude, pedida por '+esc(nm(m.by)):esc(nm(m.by))} · ${m.at?fmtT(m.at):''}</span>${m.by===S.me&&S.canWrite?`<button type="button" class="x" data-del="${esc(m.id)}" aria-label="Apagar mensagem">apagar</button>`:''}</div><div class="t">${esc(m.text)}</div></div>`).join('');
+  if(atEnd)box.scrollTop=box.scrollHeight;
+  needNames(S.chat.map(m=>m.by));
+}
+$('#msgs').addEventListener('click',async e=>{const id=e.target.dataset&&e.target.dataset.del;if(!id||!S.db)return;
+  try{await S.db.doc('chat/'+id).delete();}catch(err){failed(err);}});
+async function post(text,ai){
+  if(!S.db)return false;
+  try{await S.db.doc('chat/'+newId()).set({by:S.me||'',text:text.slice(0,4000),at:Date.now(),...(ai?{ai:true}:{})});return true;}catch(err){failed(err);return false;}
+}
+$('#sendForm').addEventListener('submit',async e=>{e.preventDefault();const i=$('#chatIn');const t=i.value.trim();if(!t)return;
+  i.value='';if(!await post(t))i.value=t;else{const b=$('#msgs');b.scrollTop=b.scrollHeight;}});
+
+/* ---------- sugestões ---------- */
+const CHIPS=['Restaurantes perto da casa','Onde parar para almoçar no dia 3','Plano para um dia de chuva','Onde passar o Réveillon','O que fazer no 01/01, com tudo fechado','Cervejarias e chocolaterias que valem a pena'];
+$('#chips').innerHTML=CHIPS.map(c=>`<button type="button">${c}</button>`).join('');
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b){$('#q').value=b.textContent;$('#q').focus();}});
+function ctx(q){
+  const t=tally();
+  const plans=(S.plans||PLAN0.map(p=>({day:p[0],title:p[1],note:p[2]}))).map(p=>`${dayLabel(p.day)}: ${p.title}${p.note?' ('+p.note+')':''}${t[p.id]?' ['+t[p.id]+' votos]':''}`).join('\n');
+  return `Você ajuda um grupo de amigos brasileiros numa viagem de carro de São Leopoldo (RS) a Bariloche, na Argentina.
+Dados da viagem:
+- Ida de carro, cenário escolhido pelo grupo: ${SC[S.scen].n} (${SC[S.scen].sub}).
+${legsOf(S.scen).map(({L,I})=>`  ${dmy(I.dep)} ${hm(I.dep)} a ${dmy(I.arr)} ${hm(I.arr)}: ${L.t}`).join('\n')}
+- Hospedagem em Bariloche: casa alugada em Bariloche (o local exato fica só no servidor), de 28/12/2026 a 04/01/2027. Réveillon em Bariloche.
+- 4 motoristas revezando a cada 2 horas, de carro próprio. Álcool zero para quem dirige.
+- Roteiro atual em Bariloche:
+${plans}
+
+Responda em português do Brasil, em até 200 palavras. Dê de 3 a 5 opções em lista, cada linha começando com "- ", com o nome, a região e por que combina com o grupo. Não use markdown além disso. Não invente preços nem horários exatos. Escreva horários no formato 24h, como 18:30. Termine com uma linha curta lembrando de confirmar funcionamento e horários antes, sobretudo em 31/12 e 01/01.
+
+Pergunta do grupo: ${q}`;
+}
+let lastQ='',lastA='',asking=null;
+$('#askBtn').addEventListener('click',async()=>{
+  const q=$('#q').value.trim();if(!q){$('#q').focus();return;}
+  if(!S.sample){$('#askNote').textContent='As sugestões do Claude ainda não foram ligadas neste site.';return;}
+  if(asking)asking.abort();asking=new AbortController();
+  const ans=$('#ans');ans.className='wait';ans.textContent='Pensando…';$('#ansActs').hidden=true;$('#askBtn').disabled=true;$('#askNote').textContent='';
+  try{
+    const r=await S.sample(ctx(q),{signal:asking.signal,onText:({text})=>{ans.className='';ans.textContent=text||'Pensando…';}});
+    lastQ=q;lastA=(r&&r.text)||ans.textContent;ans.className='';ans.textContent=lastA;$('#ansActs').hidden=!lastA;
+  }catch(e){
+    ans.className='wait';
+    if(e&&e.name==='AbortError')ans.textContent='Pergunta cancelada.';
+    else if(e&&e.code==='not_granted'){ans.textContent='As sugestões do Claude ainda não foram ligadas neste site.';}
+    else if(e&&e.code==='rate_limited')ans.textContent='O limite de perguntas ao Claude por hoje acabou. Amanhã volta.';
+    else ans.textContent='Não deu para buscar a sugestão agora.'+(e&&e.text?'\n\n'+e.text:'');
+  }
+  $('#askBtn').disabled=false;
+});
+$('#toChat').addEventListener('click',async()=>{if(!lastA)return;if(!S.canWrite){toast('O site ainda não está ligado à planilha, então não dá para postar no chat.');return;}
+  if(await post('Pergunta: '+lastQ+'\n\n'+lastA,true)){toast('Sugestão enviada ao chat.');location.hash='chat';}});
+$('#copyAns').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(lastA);toast('Resposta copiada.');}catch(e){toast('Não deu para copiar neste navegador.');}});
+
+/* ---------- caixa fixa: falar com o Claude ---------- */
+const aiLog=$('#aiLog'),aiIn=$('#aiIn');let aiHist=[],aiBusy=null;
+function aiOpen(o){$('#ai').hidden=!o;$('#fab').setAttribute('aria-expanded',o);if(o)aiIn.focus();else $('#fab').focus();}
+$('#fab').addEventListener('click',()=>aiOpen(true));
+$('#aiX').addEventListener('click',()=>aiOpen(false));
+$('#ai').addEventListener('keydown',e=>{if(e.key==='Escape')aiOpen(false);});
+aiIn.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#aiForm').requestSubmit();}});
+function aiMsg(cls,text){const d=document.createElement('div');d.className='ai-m '+cls;d.textContent=text;aiLog.appendChild(d);aiLog.scrollTop=aiLog.scrollHeight;return d;}
+function aiCtx(q){
+  const t=tally();
+  const legs=Object.entries(SC).map(([id,s])=>`Cenário ${id} (${s.n}${id===S.scen?', o escolhido pelo grupo':''}):\n`+s.legs.map((L,i)=>{const I=legInfo(L,i===s.legs.length-1);return `  trecho ${L.k}: ${L.t}, sai ${dmy(I.dep)} ${hm(I.dep)}, chega ${dmy(I.arr)} ${hm(I.arr)}`;}).join('\n')).join('\n');
+  const plans=(S.plans||PLAN0.map(p=>({day:p[0],title:p[1],note:p[2]}))).map(p=>`  ${p.day} (${dayLabel(p.day)}): ${p.title}${p.note?' ('+p.note+')':''}${t[p.id]?' ['+t[p.id]+' votos]':''}`).join('\n');
+  const chat=S.chat.slice(-12).map(m=>`  ${m.ai?'Claude':nm(m.by)}: ${m.text.slice(0,300)}`).join('\n');
+  const hist=aiHist.slice(-6).map(([w,x])=>`${w==='me'?'Pessoa':'Você'}: ${x}`).join('\n');
+  return `Você é o assistente do site de uma viagem de carro de um grupo de amigos brasileiros, de São Leopoldo (RS) a Bariloche. Fale em português do Brasil, de forma simples, em até 150 palavras, com horários no formato 24h (como 05:30).
+Dados da viagem:
+- Hospedagem: casa alugada em Bariloche, de 28/12/2026 a 04/01/2027, check-in depois das 15:00.
+- 4 motoristas revezando a cada 2 horas: A=${drv('A')}, B=${drv('B')}, C=${drv('C')}, D=${drv('D')}. Álcool zero para quem dirige.
+- Cenários da ida (horários de saída ajustáveis por trecho):
+${legs}
+- Roteiro em Bariloche (dia em formato AAAA-MM-DD):
+${plans}
+- Últimas mensagens do chat do grupo:
+${chat||'  (nenhuma)'}
+
+Se a pessoa pedir para mudar algo no site, explique em uma ou duas frases o que vai mudar e termine a resposta com uma única linha que comece exatamente com "AÇÕES:" seguida de uma lista JSON. Tipos permitidos:
+{"tipo":"passeio","dia":"2026-12-29","titulo":"...","obs":"..."} acrescenta um passeio ao roteiro (dias de 2026-12-28 a 2027-01-04)
+{"tipo":"saida","trecho":"d1","hora":"05:00"} muda a hora de saída de um trecho (trechos: ${Object.keys(DEP0).join(', ')})
+{"tipo":"cenario","id":"b"} define o cenário do grupo (a, b ou c)
+{"tipo":"motorista","letra":"A","nome":"..."} dá nome a um motorista
+{"tipo":"recado","texto":"..."} deixa um recado no chat do grupo, para quem pediu deixar um aviso ou uma informação para todos
+Só proponha ações que a pessoa pediu; para perguntas, responda sem a linha AÇÕES. Diga que a mudança só vale depois que a pessoa tocar no botão para confirmar. Não invente preços nem horários de funcionamento; sugira confirmar antes.
+${hist?'Conversa até aqui:\n'+hist+'\n':''}
+Mensagem da pessoa: ${q}`;
+}
+function parseActs(txt){
+  const i=txt.lastIndexOf('AÇÕES:');if(i<0)return {text:txt.trim(),acts:[]};
+  let raw=txt.slice(i+6).trim(),arr=[];
+  raw=raw.replace(/^```(json)?/,'').replace(/```$/,'').trim();
+  try{arr=JSON.parse(raw);}catch(e){arr=[];}
+  if(!Array.isArray(arr))arr=[];
+  const days=STAY.map(s=>s[0]),acts=[];
+  for(const a of arr.slice(0,5)){if(!a||typeof a!=='object')continue;
+    if(a.tipo==='passeio'&&days.includes(a.dia)&&String(a.titulo||'').trim())acts.push({...a,titulo:String(a.titulo).trim().slice(0,120),obs:String(a.obs||'').trim().slice(0,400),d:`Adicionar "${String(a.titulo).trim().slice(0,60)}" em ${dayLabel(a.dia)}`});
+    else if(a.tipo==='saida'&&a.trecho in DEP0&&okT(a.hora))acts.push({...a,d:`Mudar a saída do trecho ${(Object.values(SC).flatMap(s=>s.legs).find(L=>L.k===a.trecho)||{}).t||a.trecho} para ${a.hora}`});
+    else if(a.tipo==='cenario'&&Object.prototype.hasOwnProperty.call(SC,a.id))acts.push({...a,d:`Definir "${SC[a.id].n}" como plano do grupo`});
+    else if(a.tipo==='motorista'&&LET.includes(a.letra)&&String(a.nome||'').trim())acts.push({...a,nome:String(a.nome).trim().slice(0,30),d:`Chamar o motorista ${a.letra} de ${String(a.nome).trim().slice(0,30)}`});
+    else if(a.tipo==='recado'&&String(a.texto||'').trim())acts.push({...a,texto:String(a.texto).trim().slice(0,1000),d:`Deixar no chat: "${String(a.texto).trim().slice(0,80)}"`});
+  }
+  return {text:txt.slice(0,i).trim(),acts};
+}
+async function applyAct(a){
+  const db=S.db;
+  if(a.tipo==='passeio')await db.doc('plans/'+newId()).set({day:a.dia,title:a.titulo,note:a.obs,by:S.me||'',at:Date.now()});
+  else if(a.tipo==='saida'){S.dep={...S.dep,[a.trecho]:a.hora};renderScen();renderView();tick();await db.doc('config/schedule').set({dep:{...S.dep}});}
+  else if(a.tipo==='cenario')await db.doc('config/scenario').set({id:a.id});
+  else if(a.tipo==='motorista'){S.drivers={...S.drivers,[a.letra]:a.nome};renderNames();renderRot();renderLoad();await db.doc('config/drivers').set({...S.drivers});}
+  else if(a.tipo==='recado')await db.doc('chat/'+newId()).set({by:S.me||'',text:a.texto,at:Date.now(),ai:true});
+}
+$('#aiForm').addEventListener('submit',async e=>{
+  e.preventDefault();const q=aiIn.value.trim();if(!q)return;
+  if(!S.sample){aiMsg('bot wait','O Claude ainda não foi ligado neste site. O chat do grupo funciona normalmente.');return;}
+  aiIn.value='';aiMsg('me',q);const out=aiMsg('bot wait','Pensando…');
+  if(aiBusy)aiBusy.abort();aiBusy=new AbortController();$('#aiGo').disabled=true;
+  try{
+    const r=await S.sample(aiCtx(q),{signal:aiBusy.signal,onText:({text})=>{const v=String(text||''),k=v.indexOf('AÇÕES');out.className='ai-m bot';out.textContent=(k<0?v:v.slice(0,k)).trim()||'Pensando…';aiLog.scrollTop=aiLog.scrollHeight;}});
+    const {text,acts}=parseActs(String((r&&r.text)||out.textContent));
+    out.className='ai-m bot';out.textContent=text||'Pronto.';aiHist.push(['me',q],['bot',text]);
+    if(acts.length){
+      const box=document.createElement('div');box.className='ai-act';
+      const w=S.canWrite&&!!S.db;
+      for(const a of acts){const b=document.createElement('button');b.type='button';b.textContent=(w?'Confirmar: ':'')+a.d;b.disabled=!w;
+        b.addEventListener('click',async()=>{b.disabled=true;try{await applyAct(a);b.textContent='Feito: '+a.d;}catch(err){b.disabled=false;failed(err);}});box.appendChild(b);}
+      if(!w){const n=document.createElement('div');n.className='ai-m bot wait';n.textContent='O site ainda não está ligado à planilha, então não dá para aplicar mudanças.';box.appendChild(n);}
+      aiLog.appendChild(box);aiLog.scrollTop=aiLog.scrollHeight;
+    }
+  }catch(err){
+    out.className='ai-m bot wait';
+    out.textContent=err&&err.name==='AbortError'?'Mensagem cancelada.':err&&err.code==='not_granted'?'O Claude ainda não foi ligado neste site.':err&&err.code==='rate_limited'?'O limite de mensagens ao Claude por hoje acabou. Amanhã volta.':'Não deu para responder agora. Tente de novo.';
+  }
+  $('#aiGo').disabled=false;
+});
+
+/* ---------- permissões na tela ---------- */
+function applyWrite(){
+  const w=S.canWrite&&!!S.db;
+  for(const el of ['#pTitle','#pNote','#pDay','#pAdd','#chatIn','#chatBtn'])$(el).disabled=!w;
+  $('#chatIn').placeholder=w?'Escreva para o grupo':'O chat abre quando o site estiver ligado à planilha';
+  renderNames();renderScen();renderView();renderTicks();renderPlans();renderChat();
+}
+
+/* ---------- render inicial (sem dados compartilhados) ---------- */
+renderNames();renderScen();renderView();tick();renderTicks();renderPlans();applyWrite();
+if(window.PUB&&PUB.configured){$('#meBtn').addEventListener('click',()=>PUB.changeName());}else{$('#meBar').hidden=true;}
+
+/* ---------- conexão ---------- */
+const use=window.claude&&window.claude.use?n=>window.claude.use(n):()=>Promise.resolve(null);
+use('sample').then(s=>{S.sample=s;if(!s)$('#askNote').textContent='As sugestões do Claude ainda não foram ligadas neste site.';}).catch(()=>{});
+(async()=>{
+  const [db,user]=await Promise.all([use('db').catch(()=>null),use('user').catch(()=>null)]);
+  S.user=user;
+  if(!db){setConn('Este site ainda não foi ligado à planilha do grupo, então por enquanto dá só para olhar.');return;}
+  S.db=db;
+  try{S.me=user?await user.id():null;}catch(e){S.me=null;}
+  let cw=null;try{cw=user&&user.can?await user.can('data.write'):null;}catch(e){}
+  S.canWrite=cw!==false;
+  setConn(S.canWrite?'Conectando aos dados do grupo…':'Você pode ver tudo, mas não editar.');
+  applyWrite();
+  const pending=new Set(['plans','chat']);
+  const timer=setTimeout(()=>{if(pending.size)setConn('Os dados do grupo ainda não carregaram. O que aparece pode estar desatualizado.');},10000);
+  const ready=k=>{pending.delete(k);if(!pending.size){clearTimeout(timer);if(S.canWrite)setConn('');}};
+  const onErr=k=>e=>{ready(k);if(e&&e.code==='revoked')setConn('A conexão com os dados do grupo foi perdida. O que aparece pode estar desatualizado.');};
+  db.collection('people').onSnapshot(()=>{renderTicks();renderPlans();renderChat();},()=>{});
+  db.doc('config/drivers').onSnapshot(s=>{const d=s.exists?s.data():{};S.drivers={A:d.A||'',B:d.B||'',C:d.C||'',D:d.D||''};renderNames();renderRot();renderLoad();},()=>{});
+  db.collection('rotation').onSnapshot(s=>{const r={};for(const d of s.docs){const v=d.data();if(v&&Array.isArray(v.shifts))r[d.id]=v.shifts.map(x=>LET.includes(x&&x.d)?x.d:'');}
+    S.rot=r;if(!s.metadata.fromCache)S.rotLoaded=true;renderRot();renderLoad();},()=>{});
+  db.doc('config/schedule').onSnapshot(s=>{const d=(s.exists&&s.data())||{},src=d.dep||{},dep={...DEP0};for(const k in DEP0)if(okT(src[k]))dep[k]=src[k];
+    S.dep=dep;if(!(s.metadata&&s.metadata.fromCache))S.schedLoaded=true;renderScen();renderView();tick();},()=>{});
+  db.doc('config/scenario').onSnapshot(s=>{const d=(s.exists&&s.data())||{};S.scen=Object.prototype.hasOwnProperty.call(SC,d.id)?d.id:'b';renderScen();renderView();tick();},()=>{});
+  db.collection('ticks').onSnapshot(s=>{const t={};for(const d of s.docs){const v=d.data();t[d.id]=(v&&v.items)||{};}S.ticks=t;renderTicks();},()=>{});
+  db.collection('votes').onSnapshot(s=>{const t={};for(const d of s.docs){const v=d.data();t[d.id]=(v&&v.v)||{};}S.votes=t;renderPlans();renderScen();},()=>{});
+  db.collection('plans').onSnapshot(s=>{
+    if(s.empty&&s.metadata.fromCache)return;
+    S.plans=s.docs.map(d=>{const v=d.data()||{};return {id:d.id,day:String(v.day||''),title:String(v.title||''),note:String(v.note||''),by:String(v.by||''),at:+v.at||0};});
+    if(!s.metadata.fromCache)ready('plans');renderPlans();},onErr('plans'));
+  db.collection('chat').orderBy('at','desc').limit(300).onSnapshot(s=>{
+    S.chat=s.docs.map(d=>{const v=d.data()||{};return {id:d.id,by:String(v.by||''),text:String(v.text||''),at:+v.at||0,ai:!!v.ai};}).reverse();
+    if(!s.metadata.fromCache)ready('chat');renderChat();},onErr('chat'));
+})();
+}
+</script>
+</body>
+</html>
