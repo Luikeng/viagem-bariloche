@@ -237,6 +237,7 @@ function perguntar_(req) {
   if (code !== 200) return { error: 'unavailable', message: (j.error && j.error.message) || ('HTTP ' + code) };
   if (j.stop_reason === 'refusal') return { ok: true, text: 'Não consigo ajudar com esse pedido. Tente perguntar de outro jeito.' };
   var texto = (j.content || []).filter(function (b) { return b.type === 'text'; }).map(function (b) { return b.text; }).join('\n').trim();
+  registrar_(req, texto);
   return { ok: true, text: texto || 'Não veio resposta. Tente de novo.', restantes: Math.max(0, limite - usados - 1) };
 }
 
@@ -302,4 +303,24 @@ function json_(o) {
 function planilha_() {
   return SpreadsheetApp.getActiveSpreadsheet() ||
     SpreadsheetApp.openById('1Vq62-6JQ5Pmicm0-dMdbOyqzErnMSJssqkv8pQHV-70');
+}
+
+// Guarda cada pergunta à caixa do Claude na aba "conversas" (quando, quem, onde, pergunta, resposta).
+function registrar_(req, texto) {
+  try {
+    var q = String(req.q || '').slice(0, 2000).trim();
+    if (!q) return;
+    var ss = planilha_();
+    var sh = ss.getSheetByName('conversas');
+    if (!sh) {
+      sh = ss.insertSheet('conversas');
+      sh.getRange(1, 1, 1, 5).setValues([['quando', 'quem', 'onde', 'pergunta', 'resposta']]).setFontWeight('bold');
+      sh.getRange('A:E').setNumberFormat('@');
+      sh.setFrozenRows(1);
+    }
+    var quando = Utilities.formatDate(new Date(), 'America/Sao_Paulo', 'yyyy-MM-dd HH:mm');
+    var quem = String(req.nome || '').slice(0, 30).trim() || 'sem nome';
+    var onde = String(req.onde || '').slice(0, 20);
+    sh.appendRow([quando, seguro_(quem), seguro_(onde), seguro_(q), seguro_(String(texto || '').slice(0, 4000))]);
+  } catch (err) {}
 }

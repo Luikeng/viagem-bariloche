@@ -112,7 +112,7 @@
     opts=opts||{};
     if(opts.signal&&opts.signal.aborted){const e=new Error('Abortado');e.name='AbortError';throw e;}
     let j;
-    const p=post({a:'ai',prompt:String(prompt).slice(0,24000)});
+    const p=post({a:'ai',prompt:String(prompt).slice(0,24000),q:String(opts.q||'').slice(0,2000),onde:String(opts.onde||'').slice(0,20),nome:myName()});
     if(opts.signal){j=await new Promise((res,rej)=>{opts.signal.addEventListener('abort',()=>{const e=new Error('Abortado');e.name='AbortError';rej(e);},{once:true});p.then(res,rej);});}
     else j=await p;
     if(j.error==='off')throw err('not_granted');

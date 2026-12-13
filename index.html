@@ -73,11 +73,20 @@ nav a:hover{color:var(--acc)}
 .sc dl{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin:10px 0}
 .sc dt{font-size:13px;color:var(--mut)}.sc dd{margin:0;font-weight:700}
 .pc{list-style:none;padding:0;margin:6px 0 0;display:grid;gap:4px;font-size:15px}
-.pc li{padding-left:20px;position:relative}
+.pc li{padding-left:26px;position:relative}
 .pc li::before{position:absolute;left:0;font-weight:800}
-.pc .pro::before{content:"+";color:light-dark(#0b6b5b,#7fe0cc)}
-.pc .con::before{content:"−";color:var(--accink)}
+.pc .pro::before{content:"👍";font-weight:400}
+.pc .con::before{content:"⚠️";font-weight:400}
 .sc .acts{margin-top:auto;padding-top:10px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 6px}
+.st{background:var(--soft);border-radius:14px;padding:10px 8px;text-align:center;line-height:1.15}
+.st .ic{display:block;font-size:24px;line-height:1.1}
+.st b{display:block;font-size:20px;font-weight:800;margin-top:2px}
+.st small{display:block;font-size:13px;color:var(--mut)}
+.when{margin:6px 0 2px;font-weight:600;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:15px;margin:8px 0;font-weight:600}
+.chips span{white-space:nowrap}
+.tips{margin-top:8px}.tips summary{cursor:pointer;font-weight:600;color:var(--mut);min-height:32px}
 .sc .acts button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .sched input[type=time]{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--card);color:var(--ink);font:inherit}
 .sched .small{font-size:14px;color:var(--mut)}
@@ -306,7 +315,7 @@ footer ul{padding-left:18px;margin:8px 0 0}
 <div><small>Fronteira</small><b>Uruguaiana / Paso de los Libres, no plano atual, chegada por volta das 11:30</b></div>
 <div><small>Fuso</small><b>Argentina e RS no mesmo horário (UTC-3)</b></div>
 </div>
-<p class="lead">A rota mais curta e a mais bonita coincidem até Neuquén. A beleza está nos últimos 200 km, no vale do rio Limay e no Valle Encantado, que ficam no dia 3 com luz de dia.</p>
+<p class="lead">O mais bonito são os últimos 200 km, no vale do Limay. Por isso chegamos com luz do dia.</p>
 </div></section>
 
 <section class="band alt" id="rota"><div class="wrap">
@@ -325,7 +334,7 @@ footer ul{padding-left:18px;margin:8px 0 0}
 <g transform="translate(985 196)"><rect x="-26" y="-24" width="52" height="24" fill="#f4f1ea"/><rect x="-32" y="-30" width="64" height="8" fill="#ff7a59"/><rect x="-6" y="-14" width="12" height="14" fill="#5a4a2f"/></g>
 <g transform="translate(640 232) scale(.9)"><path d="M-40 6 L-36 -6 L-20 -10 L-10 -22 L18 -22 L30 -10 L40 -6 L42 6Z" fill="#ff7a59"/><path d="M-8 -19 L16 -19 L25 -10 L-17 -10Z" fill="#cfe9ef"/><circle cx="-22" cy="8" r="8" fill="#1b1b1b"/><circle cx="24" cy="8" r="8" fill="#1b1b1b"/></g>
 </svg><h2>Rota e cenários</h2></div>
-<p class="lead">O planejamento ainda está em revisão. Comparem os três jeitos de fazer a ida, marquem o preferido e ajustem a hora de saída de cada dia: a chegada e os turnos se recalculam.</p>
+<p class="lead">Três jeitos de ir. Marque o seu preferido e mude a hora de saída: o resto se ajusta sozinho.</p>
 <div class="scen" id="scen"></div>
 <h3 id="scenTitle" style="margin-top:32px;font-size:24px"></h3>
 <div class="daytabs" id="daytabs" role="group" aria-label="Destacar dia no mapa"></div>
@@ -360,7 +369,7 @@ footer ul{padding-left:18px;margin:8px 0 0}
 <path d="M532 248 L860 222 L860 282Z" fill="url(#nb)"/>
 <g transform="translate(500 256)"><path d="M-40 6 L-36 -6 L-20 -10 L-10 -22 L18 -22 L30 -10 L40 -6 L42 6Z" fill="#ff7a59"/><path d="M-8 -19 L16 -19 L25 -10 L-17 -10Z" fill="#6b8d99"/><circle cx="-22" cy="8" r="8" fill="#111"/><circle cx="24" cy="8" r="8" fill="#111"/><circle cx="40" cy="-2" r="4" fill="#fff6d0"/></g>
 </svg><h2>Revezamento dos motoristas</h2></div>
-<p class="lead">Turnos de 2 horas. Quem acabou de dirigir vai para o banco de trás dormir; quem pega o próximo turno vai no carona cuidando do mapa. Troquem as letras pelos nomes e ajustem quem dirige cada turno. A tabela segue o cenário aberto na rota.</p>
+<p class="lead">Turnos de 2 horas. Quem sai do volante dorme atrás; quem entra no próximo turno vai de carona no mapa.</p>
 <div class="names" id="names"></div>
 <div class="load" id="load"></div>
 <div class="rot" id="rot"></div>
@@ -373,7 +382,7 @@ footer ul{padding-left:18px;margin:8px 0 0}
 
 <section class="band alt" id="checklist"><div class="wrap">
 <h2>Checklist de fronteira e bagagem</h2>
-<p class="lead">Sem a Carta Verde o carro não passa na aduana, então ela é o item mais urgente. Cada pessoa marca os próprios documentos; os itens do carro e as pendências valem para o grupo.</p>
+<p class="lead">A Carta Verde é o mais urgente: sem ela o carro não passa na aduana. Cada um marca os seus itens.</p>
 <div class="cl" id="cl"></div>
 <div class="rules">
 <div><b>Regras que mudam em relação ao Brasil</b><ul><li>Farol baixo ligado o tempo todo, inclusive na cidade.</li><li>Álcool zero ao volante em todo o país.</li><li>Controles policiais frequentes: parar e mostrar documentos e equipamentos com calma.</li></ul></div>
@@ -395,7 +404,7 @@ footer ul{padding-left:18px;margin:8px 0 0}
 <g stroke="#e6fbfa" stroke-width="3" stroke-linecap="round" opacity=".6"><path d="M120 250 h70 M420 266 h90 M760 246 h60 M1000 270 h80"/></g>
 <path d="M0 300 L0 266 C120 260 220 280 300 300Z M900 300 C980 276 1100 268 1200 274 L1200 300Z" fill="#1f4a37"/>
 </svg><h2>Roteiro em Bariloche</h2></div>
-<p class="lead">Votem nos passeios, editem e acrescentem ideias. Em cada dia, a opção mais votada fica destacada. Dia de céu limpo vai para mirante ou montanha; dia nublado, para cidade e chocolate.</p>
+<p class="lead">Votem nos passeios e acrescentem ideias. O mais votado de cada dia fica em destaque.</p>
 <div id="plans"></div>
 <form class="form" id="addPlan">
 <b>Sugerir um passeio</b>
@@ -417,7 +426,7 @@ footer ul{padding-left:18px;margin:8px 0 0}
 
 <section class="band" id="sugestoes"><div class="wrap">
 <h2>Pedir sugestão ao Claude</h2>
-<p class="lead">Pergunte sobre restaurantes, passeios ou paradas. O Claude responde com base nos dados desta viagem e no roteiro votado até agora. Horários e preços mudam, então confirmem antes de ir.</p>
+<p class="lead">Pergunte sobre restaurantes, passeios ou paradas. Confirmem horários e preços antes de ir.</p>
 <div class="ask">
 <div>
 <div class="chips" id="chips"></div>
@@ -552,21 +561,21 @@ const N_D3=['Estradas: RN-35 e RN-152 por General Acha, RP-20, RN-151 até Neuqu
 'De Piedra del Águila em diante: Valle Encantado e chegada pelo lago Nahuel Huapi, com a melhor luz entre 17:00 e 18:00.',
 'Há relatos recentes de buracos na RN-151 e na RN-237 perto de Piedra del Águila. Velocidade menor nesses trechos.'];
 const SC={
-a:{n:'Sem descanso',sub:'Direto, revezando ao volante, sem hotel no caminho',legs:[
+a:{n:'Sem descanso',sub:'Direto, sem hotel',legs:[
  {k:'a1',date:'2026-12-26',t:'São Leopoldo a Bariloche, direto',km:'~2.890 km',drive:35*60,stop:300,stops:['sl','ur','pa','sf','vt','gp','sr','ga','nq','pda','br'],notes:[
  'Mesmas estradas dos outros cenários, sem pernoite.',
  'As paradas somam cerca de 5 horas: fronteira, refeições e combustível.',
  'De noite, abastecer sempre que o tanque chegar à metade, principalmente em La Pampa e Río Negro.',
  'O trecho bonito, do vale do Limay ao lago Nahuel Huapi, só vale a pena com luz do dia.']}],
- pros:['O jeito mais rápido: cerca de 40 horas de porta a porta','Nenhum hotel na estrada para reservar ou pagar'],
- cons:['Cerca de 40 horas sem cama: no banco de trás se descansa mal','Pelo menos uma noite inteira dirigindo, com trechos de pampa sem posto','Pouca margem para cansaço do motorista']},
-b:{n:'Pouco descanso',sub:'O plano atual: 3 dias, com 2 pernoites',legs:[
+ pros:['O mais rápido e sem gasto com hotel'],
+ cons:['Uma noite inteira dirigindo, quase sem dormir']},
+b:{n:'Pouco descanso',sub:'3 dias, 2 noites de hotel',legs:[
  {k:'d1',date:'2026-12-26',t:'São Leopoldo a Santa Fe',km:'~1.130 km',drive:14*60,stop:120,stops:['sl','ur','pa','sf'],notes:N_D1},
  {k:'d2',date:'2026-12-27',t:'Santa Fe a Santa Rosa',km:'~830 km',drive:10*60,stop:60,stops:['sf','vt','gp','sr'],notes:[...N_D2,'Dia mais leve, bom para descansar do dia 1.']},
  {k:'d3',date:'2026-12-28',t:'Santa Rosa a Bariloche',km:'~930 km',drive:11*60,stop:90,stops:['sr','ga','nq','pda','br'],notes:N_D3}],
- pros:['Chega em 28/12, no dia do check-in, sem perder diária','Duas noites de cama, em Santa Fe e em Santa Rosa'],
- cons:['Primeiro dia longo, cerca de 16 horas na estrada','Pouca folga para atraso na fronteira ou um pneu furado']},
-c:{n:'Confortável',sub:'4 dias, com 3 pernoites e dias mais curtos no começo',legs:[
+ pros:['Chega no dia do check-in, sem perder diária'],
+ cons:['1º dia puxado: 16 h de estrada']},
+c:{n:'Confortável',sub:'4 dias, 3 noites de hotel',legs:[
  {k:'c1',date:'2026-12-26',t:'São Leopoldo a Uruguaiana',km:'~640 km',drive:8*60,stop:90,stops:['sl','ur'],notes:[
  'BR-386 e BR-290 até Uruguaiana, sem pressa.',
  'Dormir no lado brasileiro e cruzar a ponte logo cedo no dia seguinte.',
@@ -577,8 +586,8 @@ c:{n:'Confortável',sub:'4 dias, com 3 pernoites e dias mais curtos no começo',
  'Dia curto: chega no começo da tarde e dá para descansar.']},
  {k:'c3',date:'2026-12-28',t:'Santa Fe a Santa Rosa',km:'~830 km',drive:10*60,stop:60,stops:['sf','vt','gp','sr'],notes:N_D2},
  {k:'c4',date:'2026-12-29',t:'Santa Rosa a Bariloche',km:'~930 km',drive:11*60,stop:90,stops:['sr','ga','nq','pda','br'],notes:N_D3}],
- pros:['Fronteira de manhã, descansados, depois de uma noite em Uruguaiana','Os dois primeiros dias têm de 7 a 10 horas na estrada','Mais folga para imprevistos'],
- cons:['Chega em 29/12: a noite de 28/12, já reservada em Bariloche, fica sem uso','Uma diária a mais de hotel na estrada','Os dois últimos dias continuam longos, de 11 a 12 horas']}
+ pros:['Dias mais leves e fronteira de manhã'],
+ cons:['Chega 29/12: perde 1 diária em Bariloche']}
 };
 const DEP0={a1:'06:00',d1:'04:00',d2:'07:00',d3:'05:30',c1:'08:00',c2:'07:00',c3:'07:00',c4:'05:30'};
 const DEFROT={d1:'ABCDABCD',d2:'CDABCD',d3:'BADCBAD'};
@@ -610,17 +619,21 @@ function legInfo(L,last){
     light=gap>=45?{cls:'ok',txt:'chega com luz do dia'}:gap>=0?{cls:'warn',txt:`chega perto do pôr do sol, por volta das ${SUN[end][1]}`}:{cls:'bad',txt:`chega depois do pôr do sol, por volta das ${SUN[end][1]}`};
   }
   const lines=[];let ci=null;
-  if(!long&&dep<at(L.date,SUN[start][0]))lines.push(`Começa no escuro: o sol nasce por volta das ${SUN[start][0]}.`);
+  if(!long&&dep<at(L.date,SUN[start][0]))lines.push(`🌙 Sai no escuro: o sol nasce às ${SUN[start][0]}.`);
   if(last){
     if(arr<CHECKIN){
       const ideal=new Date(CHECKIN.getTime()-total*6e4);
       ci={cls:'warn',txt:'chega antes do check-in'};
-      lines.push(`O check-in é às 15:00 de 28/12. Para chegar nessa hora, a saída seria por volta das ${hm(ideal)} de ${dmy(ideal)}; saindo antes, precisa de uma noite extra em Bariloche ou de esperar.`);
-    }else if(iso(arr)>'2026-12-28')lines.push('Chega depois de 28/12: a noite de 28/12, já reservada em Bariloche, fica sem uso.');
+      lines.push(`Check-in só às 15:00. Para chegar nessa hora, saia às ${hm(ideal)} de ${dmy(ideal)}.`);
+    }else if(iso(arr)>'2026-12-28')lines.push('Chega depois de 28/12: perde a diária de 28/12.');
   }
   return {dep,arr,total,light,lines,ci,long};
 }
 const legsOf=id=>SC[id].legs.map((L,i,a)=>({L,I:legInfo(L,i===a.length-1)}));
+const hrs=m=>{const h=m/60;return (Math.round(h*2)/2).toString().replace('.',',')+' h';};
+const restAfter=(ls,i)=>i<ls.length-1?Math.max(0,(ls[i+1].I.dep-ls[i].I.arr)/6e4):0;
+const sumsOf=ls=>({drive:ls.reduce((a,x)=>a+x.L.drive,0),stop:ls.reduce((a,x)=>a+x.L.stop,0),rest:ls.reduce((a,x,i)=>a+restAfter(ls,i),0)});
+const arrow=t=>String(t).replace(' a ',' → ');
 
 /* preferência de cenário: fica em votes/{eu}.v como sc-a, sc-b ou sc-c */
 function prefTally(){const t={};for(const v of Object.values(S.votes))for(const [k,n] of Object.entries(v||{}))if(k.startsWith('sc-')&&n===1){const id=k.slice(3);t[id]=(t[id]||0)+1;}return t;}
@@ -630,12 +643,15 @@ function renderScen(){
   $('#scen').innerHTML=Object.entries(SC).map(([id,s])=>{
     const ls=legsOf(id),f=ls[0].I,l=ls[ls.length-1].I;
     const nights=s.legs.slice(0,-1).map(L=>STOPS[L.stops[L.stops.length-1]].n);
-    const maxDay=Math.max(...ls.map(x=>x.I.total)),chosen=S.scen===id,viewing=view()===id;
+    const sm=sumsOf(ls),chosen=S.scen===id,viewing=view()===id;
     return `<article class="sc${chosen?' chosen':''}${viewing?' viewing':''}">
 <div class="sc-h"><h3>${s.n}</h3>${chosen?'<span class="pill ok">plano do grupo</span>':''}</div>
 <p class="sub">${s.sub}</p>
-<dl><div><dt>Saída</dt><dd>${dmy(f.dep)}, ${hm(f.dep)}</dd></div><div><dt>Chegada</dt><dd>${dmy(l.arr)}, ${hm(l.arr)}</dd></div>
-<div><dt>Pernoites</dt><dd>${nights.length?esc(nights.join(', ')):'nenhum'}</dd></div><div><dt>Dia mais longo</dt><dd>${dur(maxDay)} na estrada</dd></div></dl>
+<div class="stats"><div class="st"><span class="ic" aria-hidden="true">🚗</span><b>${hrs(sm.drive)}</b><small>dirigindo</small></div>
+<div class="st"><span class="ic" aria-hidden="true">🛏️</span><b>${hrs(sm.rest)}</b><small>de descanso</small></div>
+<div class="st"><span class="ic" aria-hidden="true">☕</span><b>${hrs(sm.stop)}</b><small>de paradas</small></div></div>
+<p class="when">🏁 ${dmy(f.dep)}, ${hm(f.dep)} &nbsp;→&nbsp; 🏔️ ${dmy(l.arr)}, ${hm(l.arr)}</p>
+<p class="small" style="margin:0;color:var(--mut)">${nights.length?'Dorme em '+esc(nights.join(' e ')):'Sem pernoite'}</p>
 ${l.ci?`<p style="margin:6px 0"><span class="pill warn" style="margin:0">${l.ci.txt}</span></p>`:''}
 <ul class="pc">${s.pros.map(x=>`<li class="pro">${x}</li>`).join('')}${s.cons.map(x=>`<li class="con">${x}</li>`).join('')}</ul>
 <div class="acts"><button type="button" data-v="${id}" aria-pressed="${viewing}">${viewing?'Aberto abaixo':'Ver detalhes'}</button>
@@ -659,12 +675,12 @@ function renderView(){
   $('#scenTitle').textContent='Detalhes: '+s.n+(id===S.scen?', o plano do grupo':'');
   $('#daytabs').innerHTML=multi?['Todos os dias',...ls.map((x,i)=>'Dia '+(i+1)+' · '+dm(x.I.dep))].map((t,i)=>`<button type="button" data-d="${i}" aria-pressed="${i===S.hl}">${t}</button>`).join(''):'';
   safe($('#days'),()=>{
-    $('#days').innerHTML=ls.map(({L,I},i)=>`<article class="day" style="--c:${COL[i]}"><h3>${multi?'Dia '+(i+1)+' · ':''}${dmy(I.dep)}</h3><p style="margin:4px 0 0;font-weight:600">${L.t}</p>
-<div class="meta"><span><b>${L.km}</b></span><span><b>${dur(L.drive)}</b> dirigindo</span><span><b>${dur(L.stop)}</b> de paradas</span></div>
+    $('#days').innerHTML=ls.map(({L,I},i)=>`<article class="day" style="--c:${COL[i]}"><h3>${multi?'Dia '+(i+1)+' · ':''}${dmy(I.dep)}</h3><p style="margin:4px 0 0;font-weight:600">${arrow(L.t)}</p>
+<div class="chips"><span>🚗 ${hrs(L.drive)} dirigindo</span><span>☕ ${hrs(L.stop)} de paradas</span>${i<ls.length-1?`<span>🛏️ ${hrs(restAfter(ls,i))} de descanso</span>`:''}<span>📏 ${L.km.replace('~','')}</span></div>
 <div class="sched"><label for="dep-${L.k}">Saída <input type="time" id="dep-${L.k}" data-k="${L.k}" value="${depOf(L.k)}" step="300" ${w?'':'disabled'}></label>
-<div class="arr">Chegada prevista: <b>${iso(I.arr)!==L.date?dmy(I.arr)+', ':''}${hm(I.arr)}</b> <span class="pill ${I.light.cls}">${I.light.txt}</span>${I.ci?` <span class="pill warn">${I.ci.txt}</span>`:''}</div>
+<div class="arr">🏔️ Chegada: <b>${iso(I.arr)!==L.date?dmy(I.arr)+', ':''}${hm(I.arr)}</b> <span class="pill ${I.light.cls}">${I.light.txt}</span>${I.ci?` <span class="pill warn">${I.ci.txt}</span>`:''}</div>
 ${I.lines.map(x=>`<div class="small">${x}</div>`).join('')}</div>
-<ul>${L.notes.map(n=>`<li>${n}</li>`).join('')}</ul></article>`).join('');
+<details class="tips"><summary>💡 Dicas do trecho (${L.notes.length})</summary><ul>${L.notes.map(n=>`<li>${n}</li>`).join('')}</ul></details></article>`).join('');
   });
   $('#planb').hidden=id!=='b';
   drawMap();renderRot();renderLoad();
@@ -925,7 +941,7 @@ $('#liveAsk').addEventListener('click',async()=>{
   out.textContent='Pensando…';$('#liveAsk').disabled=true;
   const perto=LIVE.places.filter(p=>p.cat==='see').slice(0,8).map(p=>p.name).join(', ');
   const q=`Somos um grupo de amigos brasileiros indo de carro de São Leopoldo (RS) até Bariloche. Agora estamos em ${LIVE.pos.lat.toFixed(3)}, ${LIVE.pos.lon.toFixed(3)}${LIVE.town?', perto de '+LIVE.town:''}.${perto?' Pontos turísticos próximos no mapa: '+perto+'.':''} Conte, em até 3 frases curtas e em texto simples, uma curiosidade sobre esta região ou algo que valha uma parada rápida. Não invente horários nem preços.`;
-  try{const r=await S.sample(q,{onText:({text})=>{out.textContent=semMd(text)||'Pensando…';}});out.textContent=semMd((r&&r.text)||out.textContent);}
+  try{const r=await S.sample(q,{q:'Curiosidade sobre o lugar onde estamos',onde:'curiosidade',onText:({text})=>{out.textContent=semMd(text)||'Pensando…';}});out.textContent=semMd((r&&r.text)||out.textContent);}
   catch(e){out.textContent=e&&e.code==='rate_limited'?'O limite de perguntas ao Claude por hoje acabou. Amanhã volta.':'Não deu para perguntar agora. Tente de novo.';}
   $('#liveAsk').disabled=false;
 });
@@ -1096,7 +1112,7 @@ $('#askBtn').addEventListener('click',async()=>{
   if(asking)asking.abort();asking=new AbortController();
   const ans=$('#ans');ans.className='wait';ans.textContent='Pensando…';$('#ansActs').hidden=true;$('#askBtn').disabled=true;$('#askNote').textContent='';
   try{
-    const r=await S.sample(ctx(q),{signal:asking.signal,onText:({text})=>{ans.className='';ans.textContent=semMd(text)||'Pensando…';}});
+    const r=await S.sample(ctx(q),{q,onde:'sugestao',signal:asking.signal,onText:({text})=>{ans.className='';ans.textContent=semMd(text)||'Pensando…';}});
     lastQ=q;lastA=semMd((r&&r.text)||ans.textContent);ans.className='';ans.textContent=lastA;$('#ansActs').hidden=!lastA;
   }catch(e){
     ans.className='wait';
@@ -1119,6 +1135,9 @@ $('#aiX').addEventListener('click',()=>aiOpen(false));
 $('#ai').addEventListener('keydown',e=>{if(e.key==='Escape')aiOpen(false);});
 aiIn.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#aiForm').requestSubmit();}});
 function aiMsg(cls,text){const d=document.createElement('div');d.className='ai-m '+cls;d.textContent=text;aiLog.appendChild(d);aiLog.scrollTop=aiLog.scrollHeight;return d;}
+/* conversa com o Claude fica salva neste aparelho, para manter o contexto */
+try{const h=JSON.parse(localStorage.getItem('aiHist')||'[]');if(Array.isArray(h)){aiHist=h.filter(x=>Array.isArray(x)&&typeof x[1]==='string').slice(-30);for(const [w,x] of aiHist)aiMsg(w==='me'?'me':'bot',w==='me'?x:semMd(x));}}catch(e){}
+function aiSave(){try{localStorage.setItem('aiHist',JSON.stringify(aiHist.slice(-30)));}catch(e){}}
 function aiCtx(q){
   const t=tally();
   const legs=Object.entries(SC).map(([id,s])=>`Cenário ${id} (${s.n}${id===S.scen?', o escolhido pelo grupo':''}):\n`+s.legs.map((L,i)=>{const I=legInfo(L,i===s.legs.length-1);return `  trecho ${L.k}: ${L.t}, sai ${dmy(I.dep)} ${hm(I.dep)}, chega ${dmy(I.arr)} ${hm(I.arr)}`;}).join('\n')).join('\n');
@@ -1176,9 +1195,9 @@ $('#aiForm').addEventListener('submit',async e=>{
   aiIn.value='';aiMsg('me',q);const out=aiMsg('bot wait','Pensando…');
   if(aiBusy)aiBusy.abort();aiBusy=new AbortController();$('#aiGo').disabled=true;
   try{
-    const r=await S.sample(aiCtx(q),{signal:aiBusy.signal,onText:({text})=>{const v=String(text||''),k=v.indexOf('AÇÕES');out.className='ai-m bot';out.textContent=semMd((k<0?v:v.slice(0,k)).trim())||'Pensando…';aiLog.scrollTop=aiLog.scrollHeight;}});
+    const r=await S.sample(aiCtx(q),{q,onde:'caixa',signal:aiBusy.signal,onText:({text})=>{const v=String(text||''),k=v.indexOf('AÇÕES');out.className='ai-m bot';out.textContent=semMd((k<0?v:v.slice(0,k)).trim())||'Pensando…';aiLog.scrollTop=aiLog.scrollHeight;}});
     const {text,acts}=parseActs(String((r&&r.text)||out.textContent));
-    out.className='ai-m bot';out.textContent=semMd(text)||'Pronto.';aiHist.push(['me',q],['bot',text]);
+    out.className='ai-m bot';out.textContent=semMd(text)||'Pronto.';aiHist.push(['me',q],['bot',text]);aiSave();
     if(acts.length){
       const box=document.createElement('div');box.className='ai-act';
       const w=S.canWrite&&!!S.db;
