@@ -99,6 +99,21 @@ nav a:hover{color:var(--acc)}
 .mapbox{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px}
 #map{display:block;width:100%;min-width:560px}
 #lmap{height:460px;border-radius:12px;z-index:0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 2px 0;font-size:14px;color:var(--mut);align-items:center}
+.legend span{display:inline-flex;align-items:center;gap:6px}.legend .tip{flex-basis:100%}
+.legend .ln{width:22px;height:5px;border-radius:3px;display:inline-block}
+.legend .dt{width:12px;height:12px;border-radius:50%;border:2.5px solid #1f2a37;display:inline-block}
+.live{margin:14px 0 4px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.live-top{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.live-top b{display:block;font-size:17px}.live-top span{color:var(--mut);font-size:14px}
+.live-btn{background:var(--lake);color:#fff}.live-btn[aria-pressed=true]{background:var(--acc);color:#fff}
+.live .chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 8px}
+.live .chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.live-list{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:320px;overflow:auto}
+.live-list li{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--soft);border-radius:10px;padding:8px 12px}
+.live-list li span{font-size:15px}.live-list li small{color:var(--mut);display:block;font-size:13px}
+.live-list a{font-weight:600;color:var(--lake);white-space:nowrap;text-decoration:none}
+.live-ai{margin-top:10px}.live-ai p{margin:8px 0 0;white-space:pre-wrap}
 @media (max-width:640px){#lmap{height:360px}}
 #lmap .leaflet-tooltip.stop{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;font:600 12px Inter,sans-serif;padding:3px 7px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
 #lmap .leaflet-tooltip.stop.big{font-size:13px}
@@ -310,7 +325,17 @@ footer ul{padding-left:18px;margin:8px 0 0}
 <h3 id="scenTitle" style="margin-top:32px;font-size:24px"></h3>
 <div class="daytabs" id="daytabs" role="group" aria-label="Destacar dia no mapa"></div>
 <div class="mapbox"><div id="lmap" hidden role="region" aria-label="Mapa da rota de São Leopoldo a Bariloche"></div><div class="scroll" id="mapSvgWrap"><svg id="map" role="img" aria-label="Mapa esquemático da rota de São Leopoldo a Bariloche"></svg></div></div>
+<div class="legend" id="mapLeg" aria-label="Legenda do mapa"><span id="legDays" style="display:contents"></span><span><i class="dt" style="background:#ffd166"></i>Saída, pernoite e chegada</span><span><i class="dt" style="background:#fff"></i>Parada no caminho</span><span><i class="dt" style="background:#1a73e8;border-color:#fff"></i>Vocês, ao vivo</span><span class="tip">Toque numa linha ou num ponto para ver os detalhes.</span></div>
 <p class="note" id="mapNote">Mapa esquemático: as cidades estão nas posições reais, e as linhas ligam as paradas em linha reta. Distâncias, tempos e horários de pôr do sol são aproximados.</p>
+<div class="live" id="live">
+<div class="live-top"><div><b>Na estrada, ao vivo</b><span id="liveSt">Mostra onde vocês estão no mapa e o que tem perto: postos, lugares para comer e coisas para ver.</span></div>
+<button type="button" id="liveBtn" class="live-btn">Mostrar onde estamos</button></div>
+<div id="liveBody" hidden>
+<div class="chips" id="liveCats" role="group" aria-label="Filtrar lugares próximos"></div>
+<ul class="live-list" id="liveList"></ul>
+<div class="live-ai"><button type="button" id="liveAsk">O que tem de legal por aqui?</button><p id="liveAns" class="small" aria-live="polite"></p></div>
+<p class="note">A localização fica só neste aparelho e não é enviada ao grupo nem gravada na planilha. Lugares vêm do OpenStreetMap e podem estar fechados ou desatualizados.</p>
+</div></div>
 <div class="days" id="days"></div>
 <div class="planb" id="planb"><b>Plano B.</b> Se o dia 1 atrasar na fronteira, dá para dormir em Paraná ou até em Concordia e compensar no dia 2 indo até General Acha. O dia 3 continua dentro do horário de check-in.</div>
 </div></section>
@@ -662,6 +687,18 @@ setInterval(tick,30000);
 
 /* ---------- mapa ---------- */
 const svg=$('#map');
+const STOPINFO={
+sl:'Ponto de partida.',
+ur:'Fronteira com a Argentina, pela ponte para Paso de los Libres. Aduana: documentos de todos e do carro à mão.',
+pa:'Capital de Entre Ríos. Daqui se cruza o rio Paraná pelo túnel subfluvial até Santa Fe.',
+sf:'Capital da província de Santa Fe. Cidade grande, com hotéis e postos fáceis.',
+vt:'Cidade agrícola no sul de Santa Fe. Boa parada para almoço e combustível.',
+gp:'Norte de La Pampa. Parada para posto e lanche.',
+sr:'Capital de La Pampa. Última cidade grande antes do trecho mais vazio.',
+ga:'Começo do pampa mais vazio: abastecer aqui, porque os postos ficam longe.',
+nq:'A maior cidade do norte da Patagônia. Bom ponto para almoço e combustível.',
+pda:'Posto no meio da estepe. Daqui em diante vem o vale do rio Limay, a parte mais bonita.',
+br:'Chegada, à beira do lago Nahuel Huapi.'};
 /* mapa de verdade (Leaflet + OpenStreetMap); se não carregar, fica o esquemático */
 let LM=null,LG=null,lmFit='';
 const rotaCache={};
@@ -696,6 +733,7 @@ function rotaDe(ids){
 }
 function drawLeaflet(){
   const s=SC[view()];LG.clearLayers();
+  $('#legDays').innerHTML=s.legs.map((x,i)=>`<span><i class="ln" style="background:var(--d${i+1})"></i>${s.legs.length>1?'Dia '+(i+1):'Trajeto'}</span>`).join('');
   const cs=getComputedStyle(document.documentElement),cor=i=>(cs.getPropertyValue('--d'+(i+1))||'').trim()||['#e07a5f','#3d85c6','#2a9d8f','#9b5de5'][i%4];
   const night=new Set(s.legs.slice(0,-1).map(L=>L.stops[L.stops.length-1]));
   const bounds=[];
@@ -704,14 +742,17 @@ function drawLeaflet(){
     const pts=road||Lg.stops.map(id=>[STOPS[id].lat,STOPS[id].lon]);
     if(on)bounds.push(...pts);
     L.polyline(pts,{color:'#fff',weight:on?9:5,opacity:on?.9:.4,interactive:false}).addTo(LG);
+    const I=legInfo(Lg,i===s.legs.length-1);
+    const pop=`<b>${s.legs.length>1?'Dia '+(i+1)+' · ':''}${esc(Lg.t)}</b><br>${dmy(I.dep)}, saída ${hm(I.dep)} e chegada ${iso(I.arr)!==Lg.date?dm(I.arr)+' ':''}${hm(I.arr)}<br>${esc(Lg.km)} · ${Math.round(Lg.drive/60)} h dirigindo · ${(Lg.stop/60).toFixed(1).replace('.0','').replace('.',',')} h de paradas<br><span style="color:#666">${esc(I.light.txt)}</span>`;
     L.polyline(pts,{color:cor(i),weight:on?5:3,opacity:on?1:.35,dashArray:road?null:'8 8'}).addTo(LG)
-      .bindTooltip((s.legs.length>1?'Dia '+(i+1)+': ':'')+esc(Lg.t),{sticky:true,className:'stop'});
+      .bindTooltip((s.legs.length>1?'Dia '+(i+1)+': ':'')+esc(Lg.t)+' · toque para detalhes',{sticky:true,className:'stop'}).bindPopup(pop);
   });
   const used=[...new Set(s.legs.flatMap(Lg=>Lg.stops))];
   for(const id of used){
     const st=STOPS[id],big=night.has(id)||id==='sl'||id==='br',on=!S.hl||s.legs[S.hl-1].stops.includes(id);
     L.circleMarker([st.lat,st.lon],{radius:big?8:5,color:'#1f2a37',weight:2.5,fillColor:big?'#ffd166':'#fff',fillOpacity:1,opacity:on?1:.35})
-      .addTo(LG).bindTooltip(esc(st.n)+(night.has(id)?' · pernoite':''),{permanent:big,direction:'right',offset:[8,0],className:'stop'+(big?' big':'')});
+      .addTo(LG).bindTooltip(esc(st.n)+(night.has(id)?' · pernoite':''),{permanent:big,direction:'right',offset:[8,0],className:'stop'+(big?' big':'')})
+      .bindPopup(`<b>${esc(st.n)}</b>${night.has(id)?' · pernoite':id==='sl'?' · saída':id==='br'?' · chegada':' · parada no caminho'}<br>${esc(STOPINFO[id]||'')}`);
   }
   const sz=LM.getSize(),fit=view()+'|'+S.hl+'|'+bounds.length+'|'+sz.x+'x'+sz.y;
   if(fit!==lmFit&&bounds.length){lmFit=fit;LM.fitBounds(bounds,{padding:[40,40]});}
@@ -741,6 +782,94 @@ function drawMap(){
 }
 const mapObs=new ResizeObserver(drawMap);mapObs.observe(svg);mapObs.observe($("#lmap"));
 
+
+/* ---------- na estrada, ao vivo: localização + lugares próximos ---------- */
+const LIVE={on:false,watch:null,pos:null,fetched:null,fetchedAt:0,places:[],cat:'fuel',me:null,acc:null,pl:null,follow:true,busy:false};
+const LCAT={fuel:{n:'Postos',c:'#e63946'},food:{n:'Comer',c:'#f4a261'},see:{n:'Para ver',c:'#2a9d8f'},wc:{n:'Banheiro',c:'#5b8def'}};
+const kmEntre=(a,b)=>{const R=6371,r=Math.PI/180,dLa=(b[0]-a[0])*r,dLo=(b[1]-a[1])*r,x=Math.sin(dLa/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(x));};
+function liveCats(){
+  const cnt={};for(const p of LIVE.places)cnt[p.cat]=(cnt[p.cat]||0)+1;
+  $('#liveCats').innerHTML=Object.entries(LCAT).map(([k,v])=>`<button type="button" data-cat="${k}" aria-pressed="${LIVE.cat===k}">${v.n}${cnt[k]?' ('+cnt[k]+')':''}</button>`).join('');
+}
+function liveList(){
+  liveCats();
+  const ul=$('#liveList');
+  if(!LIVE.pos){ul.innerHTML='<li><span>Procurando sua localização…</span></li>';return;}
+  if(LIVE.busy&&!LIVE.places.length){ul.innerHTML='<li><span>Buscando lugares por perto…</span></li>';return;}
+  const here=[LIVE.pos.lat,LIVE.pos.lon];
+  const it=LIVE.places.filter(p=>p.cat===LIVE.cat).map(p=>({...p,d:kmEntre(here,[p.lat,p.lon])})).sort((a,b)=>a.d-b.d).slice(0,12);
+  if(!it.length){ul.innerHTML=`<li><span>Nada de "${LCAT[LIVE.cat].n.toLowerCase()}" encontrado num raio de ${LIVE.cat==='fuel'?40:20} km.</span></li>`;return;}
+  ul.innerHTML=it.map(p=>`<li><span>${esc(p.name)}<small>${p.d<1?Math.round(p.d*1000)+' m':p.d.toFixed(1).replace('.',',')+' km'}${p.info?' · '+esc(p.info):''}</small></span><a href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}" target="_blank" rel="noopener">Ir</a></li>`).join('');
+}
+function liveMap(){
+  if(!LM||!window.L||!LIVE.pos)return;
+  const ll=[LIVE.pos.lat,LIVE.pos.lon];
+  if(!LIVE.me){LIVE.acc=L.circle(ll,{radius:LIVE.pos.acc,color:'#1a73e8',weight:1,fillOpacity:.12,interactive:false}).addTo(LM);
+    LIVE.me=L.circleMarker(ll,{radius:9,color:'#fff',weight:3,fillColor:'#1a73e8',fillOpacity:1}).addTo(LM).bindTooltip('Vocês estão aqui',{direction:'top',className:'stop'});
+    LIVE.pl=L.layerGroup().addTo(LM);LM.on('dragstart',()=>{LIVE.follow=false;});}
+  else{LIVE.me.setLatLng(ll);LIVE.acc.setLatLng(ll).setRadius(LIVE.pos.acc);}
+  LIVE.pl.clearLayers();
+  for(const p of LIVE.places.filter(p=>p.cat===LIVE.cat))
+    L.circleMarker([p.lat,p.lon],{radius:6,color:'#fff',weight:2,fillColor:LCAT[p.cat].c,fillOpacity:1}).addTo(LIVE.pl).bindTooltip(esc(p.name),{className:'stop'});
+  if(LIVE.follow)LM.setView(ll,Math.max(LM.getZoom(),11));
+}
+async function liveFetch(){
+  if(!LIVE.pos||LIVE.busy)return;
+  const here=[LIVE.pos.lat,LIVE.pos.lon];
+  if(LIVE.fetched&&kmEntre(here,LIVE.fetched)<8&&Date.now()-LIVE.fetchedAt<10*60e3)return;
+  LIVE.busy=true;liveList();
+  const [la,lo]=here.map(v=>v.toFixed(4));
+  const q=`[out:json][timeout:25];(nwr(around:40000,${la},${lo})[amenity=fuel];nwr(around:20000,${la},${lo})[amenity~"^(restaurant|cafe|fast_food)$"];nwr(around:20000,${la},${lo})[tourism~"^(viewpoint|attraction|museum|picnic_site)$"];nwr(around:20000,${la},${lo})[amenity=toilets];nwr(around:30000,${la},${lo})[place~"^(city|town)$"];);out center 250;`;
+  try{
+    const r=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'}});
+    if(!r.ok)throw r.status;
+    const j=await r.json(),out=[];LIVE.town=null;let best=1e9;
+    for(const e of j.elements||[]){
+      const t=e.tags||{},lat=e.lat??(e.center&&e.center.lat),lon=e.lon??(e.center&&e.center.lon);if(lat==null)continue;
+      if(t.place){const d=kmEntre(here,[lat,lon]);if(d<best&&t.name){best=d;LIVE.town=t.name;}continue;}
+      let cat=t.amenity==='fuel'?'fuel':t.amenity==='toilets'?'wc':/restaurant|cafe|fast_food/.test(t.amenity||'')?'food':t.tourism?'see':null;if(!cat)continue;
+      const name=t.name||t.brand||(cat==='fuel'?'Posto':cat==='wc'?'Banheiro':cat==='food'?'Lugar para comer':'Ponto turístico');
+      const info=cat==='fuel'?(t.brand&&t.brand!==name?t.brand:''):cat==='food'?({restaurant:'restaurante',cafe:'café',fast_food:'lanche'}[t.amenity]||''):cat==='see'?({viewpoint:'mirante',attraction:'atração',museum:'museu',picnic_site:'área de piquenique'}[t.tourism]||''):'';
+      out.push({cat,name,info,lat,lon});
+    }
+    LIVE.places=out;LIVE.fetched=here;LIVE.fetchedAt=Date.now();
+  }catch(e){$('#liveSt').textContent='Não deu para buscar os lugares agora (sem sinal?). Tento de novo quando vocês andarem um pouco.';LIVE.fetchedAt=Date.now()-9*60e3;}
+  LIVE.busy=false;liveList();liveMap();
+}
+function liveStop(){
+  if(LIVE.watch!=null)navigator.geolocation.clearWatch(LIVE.watch);
+  LIVE.on=false;LIVE.watch=null;$('#liveBtn').textContent='Mostrar onde estamos';$('#liveBtn').setAttribute('aria-pressed','false');
+  if(LIVE.me){LM.removeLayer(LIVE.me);LM.removeLayer(LIVE.acc);LM.removeLayer(LIVE.pl);LIVE.me=LIVE.acc=LIVE.pl=null;}
+  $('#liveBody').hidden=true;$('#liveSt').textContent='Localização desligada.';
+}
+$('#liveBtn').addEventListener('click',()=>{
+  if(LIVE.on){liveStop();return;}
+  if(!('geolocation' in navigator)){$('#liveSt').textContent='Este aparelho ou navegador não informa a localização.';return;}
+  LIVE.on=true;LIVE.follow=true;$('#liveBtn').textContent='Parar';$('#liveBtn').setAttribute('aria-pressed','true');
+  $('#liveBody').hidden=false;$('#liveSt').textContent='Pedindo a localização ao aparelho…';liveList();
+  LIVE.watch=navigator.geolocation.watchPosition(p=>{
+    LIVE.pos={lat:p.coords.latitude,lon:p.coords.longitude,acc:Math.min(p.coords.accuracy||50,3000)};
+    $('#liveSt').textContent='Atualizado às '+hm(new Date())+(LIVE.town?' · perto de '+LIVE.town:'');
+    liveMap();liveList();liveFetch();
+  },err=>{
+    $('#liveSt').textContent=err.code===1?'A localização foi bloqueada. Libere nas permissões do navegador para este site e toque de novo.':'Não deu para achar a localização agora. Confira se o GPS está ligado.';
+    if(err.code===1)liveStop();
+  },{enableHighAccuracy:true,maximumAge:30000,timeout:30000});
+});
+$('#liveCats').addEventListener('click',e=>{const b=e.target.closest('button[data-cat]');if(!b)return;LIVE.cat=b.dataset.cat;liveList();liveMap();});
+$('#liveAsk').addEventListener('click',async()=>{
+  const out=$('#liveAns');
+  if(!LIVE.pos){out.textContent='Primeiro toque em "Mostrar onde estamos".';return;}
+  if(!S.sample){out.textContent='O Claude ainda não foi ligado neste site.';return;}
+  out.textContent='Pensando…';$('#liveAsk').disabled=true;
+  const perto=LIVE.places.filter(p=>p.cat==='see').slice(0,8).map(p=>p.name).join(', ');
+  const q=`Somos um grupo de amigos brasileiros indo de carro de São Leopoldo (RS) até Bariloche. Agora estamos em ${LIVE.pos.lat.toFixed(3)}, ${LIVE.pos.lon.toFixed(3)}${LIVE.town?', perto de '+LIVE.town:''}.${perto?' Pontos turísticos próximos no mapa: '+perto+'.':''} Conte, em até 3 frases curtas e em texto simples, uma curiosidade sobre esta região ou algo que valha uma parada rápida. Não invente horários nem preços.`;
+  try{const r=await S.sample(q,{onText:({text})=>{out.textContent=semMd(text)||'Pensando…';}});out.textContent=semMd((r&&r.text)||out.textContent);}
+  catch(e){out.textContent=e&&e.code==='rate_limited'?'O limite de perguntas ao Claude por hoje acabou. Amanhã volta.':'Não deu para perguntar agora. Tente de novo.';}
+  $('#liveAsk').disabled=false;
+});
+(()=>{const d=new Date(),ini=new Date('2026-12-26T00:00:00-03:00'),fim=new Date('2027-01-05T00:00:00-03:00');
+  if(d>=ini&&d<fim)$('#liveSt').textContent='A viagem começou! Toque para ver onde vocês estão e o que tem perto.';})();
 /* ---------- motoristas ---------- */
 const LET=['A','B','C','D'];
 function renderNames(){
