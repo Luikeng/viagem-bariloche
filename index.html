@@ -671,8 +671,8 @@ function lmInit(){
   try{
     const el=$('#lmap');el.hidden=false;$('#mapSvgWrap').hidden=true;
     LM=L.map(el,{scrollWheelZoom:false,zoomSnap:.25});
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:18,
-      attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'}).addTo(LM);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,
+      attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(LM);
     LG=L.layerGroup().addTo(LM);
     $('#mapNote').textContent='O traçado segue as estradas, calculado pelo OpenStreetMap passando pelas paradas do cenário. Distâncias, tempos e horários de pôr do sol são aproximados.';
     return true;
@@ -713,8 +713,8 @@ function drawLeaflet(){
     L.circleMarker([st.lat,st.lon],{radius:big?8:5,color:'#1f2a37',weight:2.5,fillColor:big?'#ffd166':'#fff',fillOpacity:1,opacity:on?1:.35})
       .addTo(LG).bindTooltip(esc(st.n)+(night.has(id)?' · pernoite':''),{permanent:big,direction:'right',offset:[8,0],className:'stop'+(big?' big':'')});
   }
-  const fit=view()+'|'+S.hl+'|'+bounds.length;
-  if(fit!==lmFit&&bounds.length){lmFit=fit;LM.fitBounds(bounds,{padding:[30,30]});}
+  const sz=LM.getSize(),fit=view()+'|'+S.hl+'|'+bounds.length+'|'+sz.x+'x'+sz.y;
+  if(fit!==lmFit&&bounds.length){lmFit=fit;LM.fitBounds(bounds,{padding:[40,40]});}
 }
 function drawMap(){
   if(lmInit()){try{LM.invalidateSize();drawLeaflet();return;}catch(e){console.warn('mapa',e);LM=null;$('#lmap').hidden=true;$('#mapSvgWrap').hidden=false;window.L=undefined;}}
@@ -739,7 +739,7 @@ function drawMap(){
 <text x="${x+st.l[0]}" y="${y+st.l[1]}" text-anchor="${st.l[2]}" class="${big?'lbl-b':''}">${esc(st.n)}${night.has(id)?' (pernoite)':''}</text></g>`;}
   svg.innerHTML=out;
 }
-const mapObs=new ResizeObserver(drawMap);mapObs.observe(svg);
+const mapObs=new ResizeObserver(drawMap);mapObs.observe(svg);mapObs.observe($("#lmap"));
 
 /* ---------- motoristas ---------- */
 const LET=['A','B','C','D'];
