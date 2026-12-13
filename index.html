@@ -98,6 +98,10 @@ nav a:hover{color:var(--acc)}
 .daytabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .mapbox{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px}
 #map{display:block;width:100%;min-width:560px}
+#lmap{height:460px;border-radius:12px;z-index:0}
+@media (max-width:640px){#lmap{height:360px}}
+#lmap .leaflet-tooltip.stop{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;font:600 12px Inter,sans-serif;padding:3px 7px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+#lmap .leaflet-tooltip.stop.big{font-size:13px}
 #map text{font:500 13px Inter,sans-serif;fill:var(--ink)}
 #map .lbl-b{font-weight:700;font-size:15px}
 .note{color:var(--mut);font-size:14px;margin:8px 4px 0}
@@ -204,6 +208,7 @@ footer ul{padding-left:18px;margin:8px 0 0}
 .name-box .row{display:flex;gap:8px;justify-content:flex-end}
 .name-box .pri{background:var(--acc);color:#2a0d05}
 </style>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 </head>
 <body>
 <nav aria-label="Seções"><div class="scroll">
@@ -304,8 +309,8 @@ footer ul{padding-left:18px;margin:8px 0 0}
 <div class="scen" id="scen"></div>
 <h3 id="scenTitle" style="margin-top:32px;font-size:24px"></h3>
 <div class="daytabs" id="daytabs" role="group" aria-label="Destacar dia no mapa"></div>
-<div class="mapbox scroll"><svg id="map" role="img" aria-label="Mapa esquemático da rota de São Leopoldo a Bariloche"></svg></div>
-<p class="note">Mapa esquemático: as cidades estão nas posições reais, e as linhas ligam as paradas em linha reta. Distâncias, tempos e horários de pôr do sol são aproximados.</p>
+<div class="mapbox"><div id="lmap" hidden role="region" aria-label="Mapa da rota de São Leopoldo a Bariloche"></div><div class="scroll" id="mapSvgWrap"><svg id="map" role="img" aria-label="Mapa esquemático da rota de São Leopoldo a Bariloche"></svg></div></div>
+<p class="note" id="mapNote">Mapa esquemático: as cidades estão nas posições reais, e as linhas ligam as paradas em linha reta. Distâncias, tempos e horários de pôr do sol são aproximados.</p>
 <div class="days" id="days"></div>
 <div class="planb" id="planb"><b>Plano B.</b> Se o dia 1 atrasar na fronteira, dá para dormir em Paraná ou até em Concordia e compensar no dia 2 indo até General Acha. O dia 3 continua dentro do horário de check-in.</div>
 </div></section>
@@ -413,6 +418,7 @@ footer ul{padding-left:18px;margin:8px 0 0}
 </div>
 <div class="toast" id="toast" hidden role="status"><span id="toastT"></span><button id="toastB" hidden>Desfazer</button></div>
 
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script src="config.js"></script>
 <script src="api.js"></script>
 <script>
@@ -656,7 +662,62 @@ setInterval(tick,30000);
 
 /* ---------- mapa ---------- */
 const svg=$('#map');
+/* mapa de verdade (Leaflet + OpenStreetMap); se não carregar, fica o esquemático */
+let LM=null,LG=null,lmFit='';
+const rotaCache={};
+function lmInit(){
+  if(LM)return true;
+  if(!window.L)return false;
+  try{
+    const el=$('#lmap');el.hidden=false;$('#mapSvgWrap').hidden=true;
+    LM=L.map(el,{scrollWheelZoom:false,zoomSnap:.25});
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:18,
+      attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'}).addTo(LM);
+    LG=L.layerGroup().addTo(LM);
+    $('#mapNote').textContent='O traçado segue as estradas, calculado pelo OpenStreetMap passando pelas paradas do cenário. Distâncias, tempos e horários de pôr do sol são aproximados.';
+    return true;
+  }catch(e){LM=null;$('#lmap').hidden=true;$('#mapSvgWrap').hidden=false;return false;}
+}
+function rotaDe(ids){
+  const key=ids.join('-');
+  if(rotaCache[key])return rotaCache[key]==='x'?null:rotaCache[key];
+  try{const v=JSON.parse(localStorage.getItem('rota.'+key)||'null');if(Array.isArray(v)&&v.length>1){rotaCache[key]=v;return v;}}catch(e){}
+  if(rotaCache[key]!=='p'){
+    rotaCache[key]='p';
+    const c=ids.map(id=>STOPS[id].lon+','+STOPS[id].lat).join(';');
+    fetch('https://router.project-osrm.org/route/v1/driving/'+c+'?overview=simplified&geometries=geojson')
+      .then(r=>r.ok?r.json():Promise.reject(r.status))
+      .then(j=>{const g=j&&j.routes&&j.routes[0]&&j.routes[0].geometry;if(!g||!g.coordinates)throw 0;
+        const pts=g.coordinates.map(([lo,la])=>[+la.toFixed(4),+lo.toFixed(4)]);
+        rotaCache[key]=pts;try{localStorage.setItem('rota.'+key,JSON.stringify(pts));}catch(e){}drawMap();})
+      .catch(()=>{rotaCache[key]='x';});
+  }
+  return null;
+}
+function drawLeaflet(){
+  const s=SC[view()];LG.clearLayers();
+  const cs=getComputedStyle(document.documentElement),cor=i=>(cs.getPropertyValue('--d'+(i+1))||'').trim()||['#e07a5f','#3d85c6','#2a9d8f','#9b5de5'][i%4];
+  const night=new Set(s.legs.slice(0,-1).map(L=>L.stops[L.stops.length-1]));
+  const bounds=[];
+  s.legs.forEach((Lg,i)=>{
+    const on=!S.hl||S.hl===i+1,road=rotaDe(Lg.stops);
+    const pts=road||Lg.stops.map(id=>[STOPS[id].lat,STOPS[id].lon]);
+    if(on)bounds.push(...pts);
+    L.polyline(pts,{color:'#fff',weight:on?9:5,opacity:on?.9:.4,interactive:false}).addTo(LG);
+    L.polyline(pts,{color:cor(i),weight:on?5:3,opacity:on?1:.35,dashArray:road?null:'8 8'}).addTo(LG)
+      .bindTooltip((s.legs.length>1?'Dia '+(i+1)+': ':'')+esc(Lg.t),{sticky:true,className:'stop'});
+  });
+  const used=[...new Set(s.legs.flatMap(Lg=>Lg.stops))];
+  for(const id of used){
+    const st=STOPS[id],big=night.has(id)||id==='sl'||id==='br',on=!S.hl||s.legs[S.hl-1].stops.includes(id);
+    L.circleMarker([st.lat,st.lon],{radius:big?8:5,color:'#1f2a37',weight:2.5,fillColor:big?'#ffd166':'#fff',fillOpacity:1,opacity:on?1:.35})
+      .addTo(LG).bindTooltip(esc(st.n)+(night.has(id)?' · pernoite':''),{permanent:big,direction:'right',offset:[8,0],className:'stop'+(big?' big':'')});
+  }
+  const fit=view()+'|'+S.hl+'|'+bounds.length;
+  if(fit!==lmFit&&bounds.length){lmFit=fit;LM.fitBounds(bounds,{padding:[30,30]});}
+}
 function drawMap(){
+  if(lmInit()){try{LM.invalidateSize();drawLeaflet();return;}catch(e){console.warn('mapa',e);LM=null;$('#lmap').hidden=true;$('#mapSvgWrap').hidden=false;window.L=undefined;}}
   const s=SC[view()],W=Math.max(svg.clientWidth,560),pad=26,lat0=Math.cos(35*Math.PI/180);
   const lons=Object.values(STOPS).map(x=>x.lon),lats=Object.values(STOPS).map(x=>x.lat);
   const minL=Math.min(...lons)-0.6,maxL=Math.max(...lons)+0.4,maxA=Math.max(...lats)+0.6,minA=Math.min(...lats)-0.6;
