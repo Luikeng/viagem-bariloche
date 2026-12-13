@@ -151,7 +151,12 @@ function limpar_(c, d, pid, atual, id) {
       Object.keys(src2).slice(0, 20).forEach(function (k) {
         if (RE_ID.test(k) && /^([01]\d|2[0-3]):[0-5]\d$/.test(String(src2[k]))) dep[k] = String(src2[k]);
       });
-      return { dep: dep };
+      var stop = {}, src3 = (d.stop && typeof d.stop === 'object') ? d.stop : {};
+      Object.keys(src3).slice(0, 20).forEach(function (k) {
+        var v = Math.round(Number(src3[k]));
+        if (RE_ID.test(k) && isFinite(v) && v !== 0 && Math.abs(v) <= 600) stop[k] = v;
+      });
+      return { dep: dep, stop: stop };
     }
     if (id === 'scenario') return /^[abc]$/.test(String(d.id)) ? { id: String(d.id) } : null;
     if (id === 'drivers') {

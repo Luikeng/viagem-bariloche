@@ -62,7 +62,21 @@ nav a:hover{color:var(--acc)}
 .scene::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 40%,rgba(5,30,38,.62))}
 .scene h2{position:absolute;left:clamp(16px,3vw,32px);bottom:clamp(14px,2.5vw,26px);z-index:1;text-shadow:0 2px 16px rgba(0,0,0,.35);margin:0}
 .sched{display:grid;gap:8px;background:var(--soft);border-radius:12px;padding:12px;margin:10px 0}
-.sched label{display:grid;grid-template-columns:auto 8.5em;gap:10px;align-items:center;font-weight:600;justify-content:start}
+.sched label{font-weight:600}
+.adj{display:grid;grid-template-columns:6.2em 52px minmax(0,8em) 52px;gap:8px;align-items:center}
+.adj .lb{font-weight:600}
+.adj button{min-height:44px;padding:0;font-weight:800;font-size:16px}
+.adj input[type=time]{width:100%}
+.adj .val{text-align:center;font-size:17px}
+.swipe{display:none;margin:14px 0 0;color:var(--mut);font-size:15px}
+@media(max-width:640px){
+ .scen{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;padding-bottom:8px;margin-left:-4px;margin-right:-4px;padding-left:4px;padding-right:4px}
+ .scen .sc{flex:0 0 86%;scroll-snap-align:center}
+ .stats{gap:6px}.st b{font-size:18px}
+ .day{padding:14px}
+ .swipe{display:block}
+ .sc .acts button,.daytabs button{min-height:44px}
+}
 .sched .arr{font-size:15px}
 .scen{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px;margin-top:20px}
 .sc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:4px}
@@ -335,6 +349,7 @@ footer ul{padding-left:18px;margin:8px 0 0}
 <g transform="translate(640 232) scale(.9)"><path d="M-40 6 L-36 -6 L-20 -10 L-10 -22 L18 -22 L30 -10 L40 -6 L42 6Z" fill="#ff7a59"/><path d="M-8 -19 L16 -19 L25 -10 L-17 -10Z" fill="#cfe9ef"/><circle cx="-22" cy="8" r="8" fill="#1b1b1b"/><circle cx="24" cy="8" r="8" fill="#1b1b1b"/></g>
 </svg><h2>Rota e cenários</h2></div>
 <p class="lead">Três jeitos de ir. Marque o seu preferido e mude a hora de saída: o resto se ajusta sozinho.</p>
+<p class="swipe">👉 Arraste para o lado para ver os 3 jeitos. Nos dias, use −30 e +30 para mudar a saída e as paradas.</p>
 <div class="scen" id="scen"></div>
 <h3 id="scenTitle" style="margin-top:32px;font-size:24px"></h3>
 <div class="daytabs" id="daytabs" role="group" aria-label="Destacar dia no mapa"></div>
@@ -603,11 +618,12 @@ const mins=t=>{const [h,m]=String(t).split(':').map(Number);return h*60+m;};
 const dur=m=>{const h=Math.floor(m/60),r=Math.round(m%60);return r?`${h} h ${p2(r)}`:`${h} h`;};
 const okT=t=>/^([01]\d|2[0-3]):[0-5]\d$/.test(String(t));
 const CHECKIN=at('2026-12-28','15:00');
-S.dep={...DEP0};S.scen='b';S.view=null;S.schedLoaded=false;
+S.dep={...DEP0};S.stopX={};S.scen='b';S.view=null;S.schedLoaded=false;
 const depOf=k=>okT(S.dep[k])?S.dep[k]:DEP0[k];
 const view=()=>S.view||S.scen;
+const stopOf=L=>Math.max(0,L.stop+(+(S.stopX||{})[L.k]||0));
 function legInfo(L,last){
-  const total=L.drive+L.stop,dep=at(L.date,depOf(L.k)),arr=new Date(dep.getTime()+total*6e4);
+  const total=L.drive+stopOf(L),dep=at(L.date,depOf(L.k)),arr=new Date(dep.getTime()+total*6e4);
   const start=L.stops[0],end=L.stops[L.stops.length-1],long=total>20*60;
   let light;
   if(long){
@@ -632,7 +648,7 @@ function legInfo(L,last){
 const legsOf=id=>SC[id].legs.map((L,i,a)=>({L,I:legInfo(L,i===a.length-1)}));
 const hrs=m=>{const h=m/60;return (Math.round(h*2)/2).toString().replace('.',',')+' h';};
 const restAfter=(ls,i)=>i<ls.length-1?Math.max(0,(ls[i+1].I.dep-ls[i].I.arr)/6e4):0;
-const sumsOf=ls=>({drive:ls.reduce((a,x)=>a+x.L.drive,0),stop:ls.reduce((a,x)=>a+x.L.stop,0),rest:ls.reduce((a,x,i)=>a+restAfter(ls,i),0)});
+const sumsOf=ls=>({drive:ls.reduce((a,x)=>a+x.L.drive,0),stop:ls.reduce((a,x)=>a+stopOf(x.L),0),rest:ls.reduce((a,x,i)=>a+restAfter(ls,i),0)});
 const arrow=t=>String(t).replace(' a ',' → ');
 
 /* preferência de cenário: fica em votes/{eu}.v como sc-a, sc-b ou sc-c */
@@ -656,7 +672,7 @@ ${l.ci?`<p style="margin:6px 0"><span class="pill warn" style="margin:0">${l.ci.
 <ul class="pc">${s.pros.map(x=>`<li class="pro">${x}</li>`).join('')}${s.cons.map(x=>`<li class="con">${x}</li>`).join('')}</ul>
 <div class="acts"><button type="button" data-v="${id}" aria-pressed="${viewing}">${viewing?'Aberto abaixo':'Ver detalhes'}</button>
 <button type="button" data-p="${id}" aria-pressed="${my===id}" ${w&&S.me?'':'disabled'}>Prefiro este · ${t[id]||0}</button>
-${w&&!chosen?`<button type="button" data-c="${id}">Definir como plano do grupo</button>`:''}</div></article>`;}).join('');
+${w&&!chosen?`<button type="button" data-c="${id}">Usar este plano</button>`:''}</div></article>`;}).join('');
 }
 $('#scen').addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;
@@ -676,8 +692,9 @@ function renderView(){
   $('#daytabs').innerHTML=multi?['Todos os dias',...ls.map((x,i)=>'Dia '+(i+1)+' · '+dm(x.I.dep))].map((t,i)=>`<button type="button" data-d="${i}" aria-pressed="${i===S.hl}">${t}</button>`).join(''):'';
   safe($('#days'),()=>{
     $('#days').innerHTML=ls.map(({L,I},i)=>`<article class="day" style="--c:${COL[i]}"><h3>${multi?'Dia '+(i+1)+' · ':''}${dmy(I.dep)}</h3><p style="margin:4px 0 0;font-weight:600">${arrow(L.t)}</p>
-<div class="chips"><span>🚗 ${hrs(L.drive)} dirigindo</span><span>☕ ${hrs(L.stop)} de paradas</span>${i<ls.length-1?`<span>🛏️ ${hrs(restAfter(ls,i))} de descanso</span>`:''}<span>📏 ${L.km.replace('~','')}</span></div>
-<div class="sched"><label for="dep-${L.k}">Saída <input type="time" id="dep-${L.k}" data-k="${L.k}" value="${depOf(L.k)}" step="300" ${w?'':'disabled'}></label>
+<div class="chips"><span>🚗 ${hrs(L.drive)} dirigindo</span><span>☕ ${hrs(stopOf(L))} de paradas</span>${i<ls.length-1?`<span>🛏️ ${hrs(restAfter(ls,i))} de descanso</span>`:''}<span>📏 ${L.km.replace('~','')}</span></div>
+<div class="sched"><div class="adj"><label for="dep-${L.k}" class="lb">🏁 Saída</label><button type="button" data-adj="dep" data-k="${L.k}" data-d="-30" aria-label="Sair 30 minutos antes" ${w?'':'disabled'}>−30</button><input type="time" id="dep-${L.k}" data-k="${L.k}" value="${depOf(L.k)}" step="300" ${w?'':'disabled'}><button type="button" data-adj="dep" data-k="${L.k}" data-d="30" aria-label="Sair 30 minutos depois" ${w?'':'disabled'}>+30</button></div>
+<div class="adj"><span class="lb">☕ Paradas</span><button type="button" data-adj="stop" data-k="${L.k}" data-d="-30" aria-label="Parar 30 minutos a menos" ${w?'':'disabled'}>−30</button><b class="val">${hrs(stopOf(L))}</b><button type="button" data-adj="stop" data-k="${L.k}" data-d="30" aria-label="Parar 30 minutos a mais" ${w?'':'disabled'}>+30</button></div>
 <div class="arr">🏔️ Chegada: <b>${iso(I.arr)!==L.date?dmy(I.arr)+', ':''}${hm(I.arr)}</b> <span class="pill ${I.light.cls}">${I.light.txt}</span>${I.ci?` <span class="pill warn">${I.ci.txt}</span>`:''}</div>
 ${I.lines.map(x=>`<div class="small">${x}</div>`).join('')}</div>
 <details class="tips"><summary>💡 Dicas do trecho (${L.notes.length})</summary><ul>${L.notes.map(n=>`<li>${n}</li>`).join('')}</ul></details></article>`).join('');
@@ -689,7 +706,19 @@ $('#days').addEventListener('change',async e=>{
   const k=e.target.dataset&&e.target.dataset.k,v=e.target.value;if(!k||!(k in DEP0)||!S.db)return;
   if(!okT(v)){e.target.value=depOf(k);return;}
   S.dep={...S.dep,[k]:v};renderScen();renderView();tick();
-  try{await S.db.doc('config/schedule').set({dep:{...S.dep}});}catch(err){failed(err);}
+  saveSched(0);
+});
+let schedT=null;
+function saveSched(ms){clearTimeout(schedT);schedT=setTimeout(async()=>{try{await S.db.doc('config/schedule').set({dep:{...S.dep},stop:{...S.stopX}});}catch(err){failed(err);}},ms);}
+$('#days').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-adj]');if(!b||!S.db)return;
+  const k=b.dataset.k,d=+b.dataset.d;if(!(k in DEP0))return;
+  if(b.dataset.adj==='dep'){const m=(mins(depOf(k))+d+1440)%1440;S.dep={...S.dep,[k]:p2(Math.floor(m/60))+':'+p2(m%60)};}
+  else{const L=Object.values(SC).flatMap(x=>x.legs).find(x=>x.k===k);if(!L)return;
+    const cur=+(S.stopX[k]||0),nx=Math.min(360,Math.max(-L.stop,cur+d));if(nx===cur)return;S.stopX={...S.stopX,[k]:nx};}
+  renderScen();renderView();tick();
+  const nb=$(`#days button[data-adj="${b.dataset.adj}"][data-k="${k}"][data-d="${b.dataset.d}"]`);if(nb)nb.focus();
+  saveSched(700);
 });
 $('#daytabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.hl=+b.dataset.d;
   for(const x of $('#daytabs').children)x.setAttribute('aria-pressed',x===b);drawMap();});
@@ -894,7 +923,7 @@ function liveEta(){
   if(pr.d>60){box.innerHTML=`<div class="big">Fora da rota do plano</div><div class="sub">Vocês estão a ${Math.round(pr.d)} km do trajeto mais próximo (${esc(Lg.t)}). A previsão volta quando estiverem na rota.</div>`;LIVE.eta=null;return;}
   const feito=Math.max(0,Math.min(r.total,pr.km)),falta=r.total-feito,frac=r.total?falta/r.total:0;
   const vPlano=r.total/(Lg.drive/60),vMed=velMedida(),v=vMed?(vPlano+vMed)/2:vPlano;
-  const restMin=falta/v*60+Lg.stop*frac,eta=new Date(Date.now()+restMin*6e4),dif=Math.round((eta-I.arr)/6e4);
+  const restMin=falta/v*60+stopOf(Lg)*frac,eta=new Date(Date.now()+restMin*6e4),dif=Math.round((eta-I.arr)/6e4);
   const sol=at(iso(eta),SUN[Lg.stops[Lg.stops.length-1]][1]),luz=(sol-eta)/6e4;
   const difTxt=Math.abs(dif)<15?'<span class="ok">no horário do plano</span>':dif>0?`<span class="${dif>90?'bad':'warn'}">${fmtDur(dif)} depois do plano (${hm(I.arr)})</span>`:`<span class="ok">${fmtDur(-dif)} antes do plano (${hm(I.arr)})</span>`;
   const luzTxt=luz>=45?'chegam com luz do dia':luz>=0?`chegam perto do pôr do sol (${hm(sol)})`:`chegam depois do pôr do sol (${hm(sol)}): atenção redobrada no escuro`;
@@ -962,7 +991,7 @@ $('#names').addEventListener('change',async e=>{
 function shiftsOf(id){
   let c=0;
   return legsOf(id).map(({L,I})=>{
-    const n=Math.ceil(L.drive/120),gap=n>1?L.stop/(n-1):0,saved=S.rot[L.k]||[],out=[];
+    const n=Math.ceil(L.drive/120),gap=n>1?stopOf(L)/(n-1):0,saved=S.rot[L.k]||[],out=[];
     for(let j=0;j<n;j++){
       const a=new Date(I.dep.getTime()+j*(120+gap)*6e4),len=Math.min(120,L.drive-j*120);
       const def=(DEFROT[L.k]&&DEFROT[L.k][j])||LET[c%4];
@@ -1140,7 +1169,7 @@ try{const h=JSON.parse(localStorage.getItem('aiHist')||'[]');if(Array.isArray(h)
 function aiSave(){try{localStorage.setItem('aiHist',JSON.stringify(aiHist.slice(-30)));}catch(e){}}
 function aiCtx(q){
   const t=tally();
-  const legs=Object.entries(SC).map(([id,s])=>`Cenário ${id} (${s.n}${id===S.scen?', o escolhido pelo grupo':''}):\n`+s.legs.map((L,i)=>{const I=legInfo(L,i===s.legs.length-1);return `  trecho ${L.k}: ${L.t}, sai ${dmy(I.dep)} ${hm(I.dep)}, chega ${dmy(I.arr)} ${hm(I.arr)}`;}).join('\n')).join('\n');
+  const legs=Object.entries(SC).map(([id,s])=>`Cenário ${id} (${s.n}${id===S.scen?', o escolhido pelo grupo':''}):\n`+s.legs.map((L,i)=>{const I=legInfo(L,i===s.legs.length-1);return `  trecho ${L.k}: ${L.t}, sai ${dmy(I.dep)} ${hm(I.dep)}, chega ${dmy(I.arr)} ${hm(I.arr)}, ${L.drive} min dirigindo e ${stopOf(L)} min de paradas`;}).join('\n')).join('\n');
   const plans=(S.plans||PLAN0.map(p=>({day:p[0],title:p[1],note:p[2]}))).map(p=>`  ${p.day} (${dayLabel(p.day)}): ${p.title}${p.note?' ('+p.note+')':''}${t[p.id]?' ['+t[p.id]+' votos]':''}`).join('\n');
   const chat=S.chat.slice(-12).map(m=>`  ${m.ai?'Claude':nm(m.by)}: ${m.text.slice(0,300)}`).join('\n');
   const hist=aiHist.slice(-6).map(([w,x])=>`${w==='me'?'Pessoa':'Você'}: ${x}`).join('\n');
@@ -1158,6 +1187,7 @@ ${chat||'  (nenhuma)'}
 Se a pessoa pedir para mudar algo no site, explique em uma ou duas frases o que vai mudar e termine a resposta com uma única linha que comece exatamente com "AÇÕES:" seguida de uma lista JSON. Tipos permitidos:
 {"tipo":"passeio","dia":"2026-12-29","titulo":"...","obs":"..."} acrescenta um passeio ao roteiro (dias de 2026-12-28 a 2027-01-04)
 {"tipo":"saida","trecho":"d1","hora":"05:00"} muda a hora de saída de um trecho (trechos: ${Object.keys(DEP0).join(', ')})
+{"tipo":"paradas","trecho":"d1","minutos":180} muda o tempo total de paradas de um trecho, em minutos
 {"tipo":"cenario","id":"b"} define o cenário do grupo (a, b ou c)
 {"tipo":"motorista","letra":"A","nome":"..."} dá nome a um motorista
 {"tipo":"recado","texto":"..."} deixa um recado no chat do grupo, para quem pediu deixar um aviso ou uma informação para todos
@@ -1174,6 +1204,7 @@ function parseActs(txt){
   const days=STAY.map(s=>s[0]),acts=[];
   for(const a of arr.slice(0,5)){if(!a||typeof a!=='object')continue;
     if(a.tipo==='passeio'&&days.includes(a.dia)&&String(a.titulo||'').trim())acts.push({...a,titulo:String(a.titulo).trim().slice(0,120),obs:String(a.obs||'').trim().slice(0,400),d:`Adicionar "${String(a.titulo).trim().slice(0,60)}" em ${dayLabel(a.dia)}`});
+    else if(a.tipo==='paradas'&&a.trecho in DEP0&&Number.isFinite(+a.minutos)&&+a.minutos>=0&&+a.minutos<=900)acts.push({...a,d:`Mudar as paradas do trecho ${(Object.values(SC).flatMap(s=>s.legs).find(L=>L.k===a.trecho)||{}).t||a.trecho} para ${hrs(+a.minutos)}`});
     else if(a.tipo==='saida'&&a.trecho in DEP0&&okT(a.hora))acts.push({...a,d:`Mudar a saída do trecho ${(Object.values(SC).flatMap(s=>s.legs).find(L=>L.k===a.trecho)||{}).t||a.trecho} para ${a.hora}`});
     else if(a.tipo==='cenario'&&Object.prototype.hasOwnProperty.call(SC,a.id))acts.push({...a,d:`Definir "${SC[a.id].n}" como plano do grupo`});
     else if(a.tipo==='motorista'&&LET.includes(a.letra)&&String(a.nome||'').trim())acts.push({...a,nome:String(a.nome).trim().slice(0,30),d:`Chamar o motorista ${a.letra} de ${String(a.nome).trim().slice(0,30)}`});
@@ -1184,7 +1215,8 @@ function parseActs(txt){
 async function applyAct(a){
   const db=S.db;
   if(a.tipo==='passeio')await db.doc('plans/'+newId()).set({day:a.dia,title:a.titulo,note:a.obs,by:S.me||'',at:Date.now()});
-  else if(a.tipo==='saida'){S.dep={...S.dep,[a.trecho]:a.hora};renderScen();renderView();tick();await db.doc('config/schedule').set({dep:{...S.dep}});}
+  else if(a.tipo==='paradas'){const L=Object.values(SC).flatMap(x=>x.legs).find(x=>x.k===a.trecho);if(L){const v=Math.max(-L.stop,Math.min(360,Math.round(+a.minutos)-L.stop));S.stopX={...S.stopX,[a.trecho]:v};renderScen();renderView();tick();await db.doc('config/schedule').set({dep:{...S.dep},stop:{...S.stopX}});}}
+  else if(a.tipo==='saida'){S.dep={...S.dep,[a.trecho]:a.hora};renderScen();renderView();tick();await db.doc('config/schedule').set({dep:{...S.dep},stop:{...S.stopX}});}
   else if(a.tipo==='cenario')await db.doc('config/scenario').set({id:a.id});
   else if(a.tipo==='motorista'){S.drivers={...S.drivers,[a.letra]:a.nome};renderNames();renderRot();renderLoad();await db.doc('config/drivers').set({...S.drivers});}
   else if(a.tipo==='recado')await db.doc('chat/'+newId()).set({by:S.me||'',text:a.texto,at:Date.now(),ai:true});
@@ -1247,7 +1279,7 @@ use('sample').then(s=>{S.sample=s;if(!s)$('#askNote').textContent='As sugestões
   db.collection('rotation').onSnapshot(s=>{const r={};for(const d of s.docs){const v=d.data();if(v&&Array.isArray(v.shifts))r[d.id]=v.shifts.map(x=>LET.includes(x&&x.d)?x.d:'');}
     S.rot=r;if(!s.metadata.fromCache)S.rotLoaded=true;renderRot();renderLoad();},()=>{});
   db.doc('config/schedule').onSnapshot(s=>{const d=(s.exists&&s.data())||{},src=d.dep||{},dep={...DEP0};for(const k in DEP0)if(okT(src[k]))dep[k]=src[k];
-    S.dep=dep;if(!(s.metadata&&s.metadata.fromCache))S.schedLoaded=true;renderScen();renderView();tick();},()=>{});
+    S.dep=dep;const sx={},ss=d.stop||{};for(const k in DEP0){const v=Math.round(+ss[k]);if(v&&Math.abs(v)<=600)sx[k]=v;}S.stopX=sx;if(!(s.metadata&&s.metadata.fromCache))S.schedLoaded=true;renderScen();renderView();tick();},()=>{});
   db.doc('config/scenario').onSnapshot(s=>{const d=(s.exists&&s.data())||{};S.scen=Object.prototype.hasOwnProperty.call(SC,d.id)?d.id:'b';renderScen();renderView();tick();},()=>{});
   db.collection('ticks').onSnapshot(s=>{const t={};for(const d of s.docs){const v=d.data();t[d.id]=(v&&v.items)||{};}S.ticks=t;renderTicks();},()=>{});
   db.collection('votes').onSnapshot(s=>{const t={};for(const d of s.docs){const v=d.data();t[d.id]=(v&&v.v)||{};}S.votes=t;renderPlans();renderScen();},()=>{});
