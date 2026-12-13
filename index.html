@@ -222,6 +222,7 @@ nav a:hover{color:var(--acc)}
 #msgs{overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
 .msg{max-width:min(82%,560px);background:var(--soft);border-radius:16px 16px 16px 4px;padding:8px 12px;align-self:flex-start}
 .msg.me{align-self:flex-end;background:light-dark(#d5ecef,#1d4650);border-radius:16px 16px 4px 16px}
+.ped{margin:0 0 10px;padding:8px 12px;border-radius:14px;background:var(--card,transparent);border:1px solid light-dark(#e6e0da,#3a3330)}.ped summary{cursor:pointer;font-size:15px}.ped p{margin:8px 0 0}
 .msg.ai{border:1px solid var(--acc);background:light-dark(#fff4ef,#2b1a15);max-width:min(92%,640px)}
 .msg .h{font-size:13px;color:var(--mut);display:flex;gap:8px;justify-content:space-between}
 .msg .t{white-space:pre-wrap;overflow-wrap:anywhere}
@@ -469,6 +470,7 @@ footer ul{padding-left:18px;margin:8px 0 0}
 <h2>Chat do grupo</h2>
 <p class="lead">Combinem tudo aqui. As mensagens ficam salvas para quem entrar depois.</p>
 <div class="chatbox">
+<div id="pedidos"></div>
 <div id="msgs" aria-live="polite"><div class="empty" id="chatEmpty">Ainda não há mensagens. Que tal combinar quem leva o extintor?</div></div>
 <form class="send" id="sendForm"><input id="chatIn" maxlength="1000" placeholder="Escreva para o grupo" aria-label="Mensagem" autocomplete="off"><button class="pri" id="chatBtn">Enviar</button></form>
 </div>
@@ -664,6 +666,31 @@ c:{n:'Confortável',sub:'4 dias, 3 noites de hotel',legs:[
 };
 const DEP0={u1:'04:00',u2:'07:30',d1:'04:00',d2:'07:00',d3:'05:30',c1:'08:00',c2:'07:00',c3:'07:00',c4:'05:30',vu1:'05:00',vu2:'07:30',vb1:'06:00',vb2:'07:00',vb3:'05:00',vc1:'06:00',vc2:'07:00',vc3:'07:00',vc4:'07:00'};
 const ALLLEGS=()=>[...Object.values(SC),...Object.values(SCV)].flatMap(x=>x.legs);
+/* rotas editáveis: a planilha (aba x_rotas) pode trocar qualquer cenário; sem registro, vale o padrão daqui */
+const cl=o=>JSON.parse(JSON.stringify(o));
+const SC0=cl(SC),SCV0=cl(SCV),DEPB={...DEP0},STOPS0=Object.keys(STOPS);
+const sun=id=>SUN[id]||['06:00','20:30'];
+const RDAYS={ida:['2026-12-20','2026-12-31'],volta:['2027-01-02','2027-01-12']};
+function rotaOk(dir,id,r){
+  if(!r||typeof r!=='object'||!Array.isArray(r.legs)||!r.legs.length||r.legs.length>6||!(dir in RDAYS)||!['a','b','c'].includes(id))return null;
+  const lug={};for(const [k,p] of Object.entries((r.lugares&&typeof r.lugares==='object')?r.lugares:{})){
+    if(/^[a-z]{2,12}$/.test(k)&&!(k in STOPS&&STOPS0.includes(k))&&p&&String(p.n||'').trim()&&+p.lat<-20&&+p.lat>-56&&+p.lon<-40&&+p.lon>-76)lug[k]={n:String(p.n).trim().slice(0,40),lat:+p.lat,lon:+p.lon};}
+  const pl=x=>STOPS0.includes(x)?STOPS[x]:lug[x],pre=(dir==='volta'?'rv':'r')+id,legs=[];
+  for(const [i,L] of r.legs.entries()){
+    if(!L||typeof L!=='object')return null;
+    const st=(Array.isArray(L.stops)?L.stops:[]).map(String);
+    if(st.length<2||st.length>14||!st.every(pl))return null;
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(String(L.date))||L.date<RDAYS[dir][0]||L.date>RDAYS[dir][1])return null;
+    const drive=Math.round(+L.drive),stop=Math.round(+L.stop||0);
+    if(!(drive>=30&&drive<=1500)||!(stop>=0&&stop<=600))return null;
+    legs.push({k:pre+(i+1),date:L.date,t:String(L.t||'').trim().slice(0,80)||`${pl(st[0]).n} a ${pl(st[st.length-1]).n}`,km:String(L.km||'').slice(0,20),drive,stop,saida:okT(L.saida)?L.saida:'07:00',stops:st,
+      notes:(Array.isArray(L.notes)?L.notes:[]).map(x=>String(x).trim().slice(0,200)).filter(Boolean).slice(0,4),...(dir==='volta'?{v:1}:{})});
+  }
+  const a=dir==='volta'?'br':'sl',b=dir==='volta'?'sl':'br';
+  if(legs[0].stops[0]!==a||legs[legs.length-1].stops[legs[legs.length-1].stops.length-1]!==b)return null;
+  for(let i=1;i<legs.length;i++)if(legs[i].stops[0]!==legs[i-1].stops[legs[i-1].stops.length-1]||legs[i].date<legs[i-1].date)return null;
+  return {n:String(r.n||'').trim().slice(0,30)||(dir==='volta'?SCV0:SC0)[id].n,legs,lugares:lug,pros:[],cons:[],custom:true};
+}
 const DEFROT={d1:'ABCDABCD',d2:'CDABCD',d3:'BADCBAD'};
 const WD=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 const p2=n=>String(n).padStart(2,'0');
@@ -679,6 +706,23 @@ const okT=t=>/^([01]\d|2[0-3]):[0-5]\d$/.test(String(t));
 const CHECKIN=at('2026-12-28','15:00');
 S.dep={...DEP0};S.stopX={};S.scen='b';S.scenV='b';S.dir='ida';S.view=null;S.schedLoaded=false;
 const depOf=k=>okT(S.dep[k])?S.dep[k]:DEP0[k];
+S.rotas={};S.schedRaw={};S.pedidos=[];
+function applySched(){const d=S.schedRaw||{},src=d.dep||{},dep={...DEP0};for(const k in DEP0)if(okT(src[k]))dep[k]=src[k];
+  S.dep=dep;const sx={},ss=d.stop||{};for(const k in DEP0){const v=Math.round(+ss[k]);if(v&&Math.abs(v)<=600)sx[k]=v;}S.stopX=sx;}
+function applyRotas(){
+  for(const k of Object.keys(STOPS))if(!STOPS0.includes(k))delete STOPS[k];
+  for(const k of Object.keys(DEP0))delete DEP0[k];Object.assign(DEP0,DEPB);
+  for(const dir of ['ida','volta'])for(const id of ['a','b','c']){
+    const tgt=dir==='volta'?SCV:SC,ok=rotaOk(dir,id,S.rotas[dir+'-'+id]);
+    if(ok){for(const [k,p] of Object.entries(ok.lugares))STOPS[k]={...p,l:[10,5,'start']};for(const L of ok.legs)DEP0[L.k]=L.saida;tgt[id]=ok;}
+    else tgt[id]=cl((dir==='volta'?SCV0:SC0)[id]);
+  }
+  applySched();
+}
+/* salva só o que difere do padrão: a planilha guarda no máximo 20 trechos */
+const depDiff=()=>{const o={};for(const k in DEP0)if(okT(S.dep[k])&&S.dep[k]!==DEP0[k])o[k]=S.dep[k];return o;};
+const stopDiff=()=>{const o={};for(const k in DEP0)if(S.stopX[k])o[k]=S.stopX[k];return o;};
+const schedDoc=()=>(S.schedRaw={dep:depDiff(),stop:stopDiff()});
 const scOf=dir=>(dir||S.dir)==='volta'?SCV:SC;
 const chosenOf=dir=>(dir||S.dir)==='volta'?S.scenV:S.scen;
 const view=()=>S.view||chosenOf();
@@ -692,11 +736,11 @@ function legInfo(L,last){
     for(let t=dep.getTime();t<arr.getTime();t+=6e5){const l=loc(new Date(t)),m=l.getUTCHours()*60+l.getUTCMinutes();if(m>=mins('20:30')||m<mins('06:00'))dark+=10;}
     light=dark?{cls:dark>240?'bad':'warn',txt:`cerca de ${Math.round(dark/60)} h na estrada no escuro`}:{cls:'ok',txt:'tudo com luz do dia'};
   }else{
-    const gap=(at(iso(arr),SUN[end][1])-arr)/6e4;
-    light=gap>=45?{cls:'ok',txt:'chega com luz do dia'}:gap>=0?{cls:'warn',txt:`chega perto do pôr do sol, por volta das ${SUN[end][1]}`}:{cls:'bad',txt:`chega depois do pôr do sol, por volta das ${SUN[end][1]}`};
+    const gap=(at(iso(arr),sun(end)[1])-arr)/6e4;
+    light=gap>=45?{cls:'ok',txt:'chega com luz do dia'}:gap>=0?{cls:'warn',txt:`chega perto do pôr do sol, por volta das ${sun(end)[1]}`}:{cls:'bad',txt:`chega depois do pôr do sol, por volta das ${sun(end)[1]}`};
   }
   const lines=[];let ci=null;
-  if(!long&&dep<at(L.date,SUN[start][0]))lines.push(`🌙 Sai no escuro: o sol nasce às ${SUN[start][0]}.`);
+  if(!long&&dep<at(L.date,sun(start)[0]))lines.push(`🌙 Sai no escuro: o sol nasce às ${sun(start)[0]}.`);
   if(last&&!L.v){
     if(arr<CHECKIN){
       const ideal=new Date(CHECKIN.getTime()-total*6e4);
@@ -747,7 +791,7 @@ function resumoOf(id,dir){
   if(md>=60)cons.push(`${hrs(md)} dirigindo de madrugada`);
   if(idle)cons.push(idle+': dá para sair mais cedo');
   if(trocas.length&&ls.length>1)cons.push(`Não dorme em ${trocas.join(' e ')}: só troca de motorista`);
-  if(id==='c')pros.push('Fronteira de manhã, com calma');
+  if(id==='c'&&!s.custom)pros.push('Fronteira de manhã, com calma');
   return {sub,nights,nightIds,pros,cons,warn:AV.flat()};
 }
 const sumsOf=ls=>({drive:ls.reduce((a,x)=>a+x.L.drive,0),stop:ls.reduce((a,x)=>a+stopOf(x.L),0),rest:ls.reduce((a,x,i)=>a+restAfter(ls,i),0)});
@@ -813,7 +857,7 @@ $('#days').addEventListener('change',async e=>{
   saveSched(0);
 });
 let schedT=null;
-function saveSched(ms){clearTimeout(schedT);schedT=setTimeout(async()=>{try{await S.db.doc('config/schedule').set({dep:{...S.dep},stop:{...S.stopX}});}catch(err){failed(err);}},ms);}
+function saveSched(ms){clearTimeout(schedT);schedT=setTimeout(async()=>{try{await S.db.doc('config/schedule').set(schedDoc());}catch(err){failed(err);}},ms);}
 $('#days').addEventListener('click',e=>{
   const b=e.target.closest('button[data-adj]');if(!b||!S.db)return;
   const k=b.dataset.k,d=+b.dataset.d;if(!(k in DEP0))return;
@@ -1139,7 +1183,7 @@ function liveEta(){
   const feito=Math.max(0,Math.min(r.total,pr.km)),falta=r.total-feito,frac=r.total?falta/r.total:0;
   const vPlano=r.total/(Lg.drive/60),vMed=velMedida(),v=vMed?(vPlano+vMed)/2:vPlano;
   const restMin=falta/v*60+stopOf(Lg)*frac,eta=new Date(Date.now()+restMin*6e4),dif=Math.round((eta-I.arr)/6e4);
-  const sol=at(iso(eta),SUN[Lg.stops[Lg.stops.length-1]][1]),luz=(sol-eta)/6e4;
+  const sol=at(iso(eta),sun(Lg.stops[Lg.stops.length-1])[1]),luz=(sol-eta)/6e4;
   const difTxt=Math.abs(dif)<15?'<span class="ok">no horário do plano</span>':dif>0?`<span class="${dif>90?'bad':'warn'}">${fmtDur(dif)} depois do plano (${hm(I.arr)})</span>`:`<span class="ok">${fmtDur(-dif)} antes do plano (${hm(I.arr)})</span>`;
   const luzTxt=luz>=45?'chegam com luz do dia':luz>=0?`chegam perto do pôr do sol (${hm(sol)})`:`chegam depois do pôr do sol (${hm(sol)}): atenção redobrada no escuro`;
   const diaTxt=legs[idx].L.v?'Volta · ':'Ida · ';
@@ -1309,10 +1353,14 @@ $('#addPlan').addEventListener('submit',async e=>{
 
 /* ---------- chat ---------- */
 const fmtT=ms=>{const d=new Date(ms);return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});};
+function renderPedidos(){
+  const ab=S.pedidos.filter(x=>x.status==='novo'),ft=S.pedidos.filter(x=>x.status!=='novo').slice(0,3);
+  $('#pedidos').innerHTML=!S.pedidos.length?'':`<details class="ped"><summary>📝 Pedidos para o Geisson: ${ab.length?ab.length+' em aberto':'nenhum em aberto'}</summary>${[...ab,...ft].map(x=>`<p class="small"><b>${x.status==='feito'?'✅':x.status==='nao'?'➖':'⏳'}</b> ${esc(x.texto)}${x.quem?' <span style="color:var(--mut)">· '+esc(x.quem)+'</span>':''}${x.resposta?'<br><span style="color:var(--mut)">'+esc(x.resposta)+'</span>':''}</p>`).join('')}</details>`;
+}
 function renderChat(){
   const box=$('#msgs');const atEnd=box.scrollHeight-box.scrollTop-box.clientHeight<60;
   if(!S.chat.length){box.innerHTML='<div class="empty">Ainda não há mensagens. Que tal combinar quem leva o extintor?</div>';return;}
-  box.innerHTML=S.chat.map(m=>`<div class="msg ${m.ai?'ai':m.by===S.me?'me':''}"><div class="h"><span>${m.ai?'Sugestão do Claude, pedida por '+esc(nm(m.by)):esc(nm(m.by))} · ${m.at?fmtT(m.at):''}</span>${m.by===S.me&&S.canWrite?`<button type="button" class="x" data-del="${esc(m.id)}" aria-label="Apagar mensagem">apagar</button>`:''}</div><div class="t">${esc(m.ai?semMd(m.text):String(m.text||"").replace(/\*\*(.+?)\*\*/g,"$1"))}</div></div>`).join('');
+  box.innerHTML=S.chat.map(m=>`<div class="msg ${m.ai?'ai':m.by===S.me?'me':''}"><div class="h"><span>${m.by==='claude'?'Claude, respondendo um pedido':m.ai?'Sugestão do Claude, pedida por '+esc(nm(m.by)):esc(nm(m.by))} · ${m.at?fmtT(m.at):''}</span>${m.by===S.me&&S.canWrite?`<button type="button" class="x" data-del="${esc(m.id)}" aria-label="Apagar mensagem">apagar</button>`:''}</div><div class="t">${esc(m.ai?semMd(m.text):String(m.text||"").replace(/\*\*(.+?)\*\*/g,"$1"))}</div></div>`).join('');
   if(atEnd)box.scrollTop=box.scrollHeight;
   needNames(S.chat.map(m=>m.by));
 }
@@ -1391,8 +1439,8 @@ try{const h=JSON.parse(localStorage.getItem('aiHist')||'[]');if(Array.isArray(h)
 function aiSave(){try{localStorage.setItem('aiHist',JSON.stringify(aiHist.slice(-30)));}catch(e){}}
 function aiCtx(q){
   const t=tally();
-  const legsV=Object.entries(SCV).map(([id,s])=>{const AV=avisosOf(legsOf(id,'volta'));return `Cenário de volta ${id} (${s.n}, ${resumoOf(id,'volta').sub}${id===S.scenV?', o escolhido pelo grupo':''}):\n`+s.legs.map((L,i)=>{const I=legInfo(L,i===s.legs.length-1);return `  trecho ${L.k} (dia fixo ${L.date}): ${L.t}, sai ${dmy(I.dep)} ${hm(I.dep)}, chega ${dmy(I.arr)} ${hm(I.arr)}, ${L.drive} min dirigindo e ${stopOf(L)} min de paradas${AV[i].length?'. Avisos: '+AV[i].map(a=>a.t).join(' '):''}`;}).join('\n');}).join('\n');
-  const legs=Object.entries(SC).map(([id,s])=>{const AV=avisosOf(legsOf(id,'ida'));return `Cenário ${id} (${s.n}, ${resumoOf(id,'ida').sub}${id===S.scen?', o escolhido pelo grupo':''}):\n`+s.legs.map((L,i)=>{const I=legInfo(L,i===s.legs.length-1);return `  trecho ${L.k} (dia fixo ${L.date}): ${L.t}, sai ${dmy(I.dep)} ${hm(I.dep)}, chega ${dmy(I.arr)} ${hm(I.arr)}, ${L.drive} min dirigindo e ${stopOf(L)} min de paradas${AV[i].length?'. Avisos: '+AV[i].map(a=>a.t).join(' '):''}`;}).join('\n');}).join('\n');
+  const legsV=Object.entries(SCV).map(([id,s])=>{const AV=avisosOf(legsOf(id,'volta'));return `Cenário de volta ${id} (${s.n}, ${resumoOf(id,'volta').sub}${id===S.scenV?', o escolhido pelo grupo':''}${s.custom?', editado pelo grupo':''}):\n`+s.legs.map((L,i)=>{const I=legInfo(L,i===s.legs.length-1);return `  trecho ${L.k} (dia fixo ${L.date}): ${L.t} [pontos ${L.stops.join(', ')}; ${L.km}], sai ${dmy(I.dep)} ${hm(I.dep)}, chega ${dmy(I.arr)} ${hm(I.arr)}, ${L.drive} min dirigindo e ${stopOf(L)} min de paradas${AV[i].length?'. Avisos: '+AV[i].map(a=>a.t).join(' '):''}`;}).join('\n');}).join('\n');
+  const legs=Object.entries(SC).map(([id,s])=>{const AV=avisosOf(legsOf(id,'ida'));return `Cenário ${id} (${s.n}, ${resumoOf(id,'ida').sub}${id===S.scen?', o escolhido pelo grupo':''}${s.custom?', editado pelo grupo':''}):\n`+s.legs.map((L,i)=>{const I=legInfo(L,i===s.legs.length-1);return `  trecho ${L.k} (dia fixo ${L.date}): ${L.t} [pontos ${L.stops.join(', ')}; ${L.km}], sai ${dmy(I.dep)} ${hm(I.dep)}, chega ${dmy(I.arr)} ${hm(I.arr)}, ${L.drive} min dirigindo e ${stopOf(L)} min de paradas${AV[i].length?'. Avisos: '+AV[i].map(a=>a.t).join(' '):''}`;}).join('\n');}).join('\n');
   const plans=(S.plans||PLAN0.map(p=>({day:p[0],title:p[1],note:p[2]}))).map(p=>`  ${p.day} (${dayLabel(p.day)}): ${p.title}${p.note?' ('+p.note+')':''}${t[p.id]?' ['+t[p.id]+' votos]':''}`).join('\n');
   const chat=S.chat.slice(-12).map(m=>`  ${m.ai?'Claude':nm(m.by)}: ${m.text.slice(0,300)}`).join('\n');
   const hist=aiHist.slice(-6).map(([w,x])=>`${w==='me'?'Pessoa':'Você'}: ${x}`).join('\n');
@@ -1404,6 +1452,9 @@ Dados da viagem:
 ${legs}
 - Cenários da volta (saída de Bariloche em 04/01):
 ${legsV}
+- Lugares conhecidos (id: nome): ${Object.entries(STOPS).map(([k,v])=>k+': '+v.n).join('; ')}.
+- Tempos aproximados entre lugares vizinhos, só dirigindo: sl-ur 640 km 8 h; ur-pa 465 km 5 h (inclui a ponte para a Argentina); pa-sf 25 km 30 min; sf-vt 340 km 4 h; vt-gp 330 km 4 h; gp-sr 160 km 2 h; sr-ga 110 km 1 h 15; ga-nq 400 km 5 h; nq-pda 220 km 2 h 30; pda-br 200 km 2 h 15.
+- Pedidos já anotados para o Geisson resolver: ${S.pedidos.filter(x=>x.status==='novo').map(x=>'"'+x.texto.slice(0,100)+'"').join('; ')||'nenhum'}.
 - Fase da viagem agora: ${{antes:'antes da saída',ida:'na estrada, indo',la:'em Bariloche, foco em diversão e passeios',volta:'na estrada, voltando',fim:'viagem concluída'}[fase()]}.
 - Agenda em Bariloche, com horários (id entre colchetes):
 ${agTxt(true)||'  (vazia)'}
@@ -1428,6 +1479,10 @@ Se a pessoa pedir para mudar algo no site, explique em uma ou duas frases o que 
 {"tipo":"cenarioVolta","id":"b"} define o cenário da volta (a, b ou c)
 {"tipo":"motorista","letra":"A","nome":"..."} dá nome a um motorista
 {"tipo":"recado","texto":"..."} deixa um recado no chat do grupo, para quem pediu deixar um aviso ou uma informação para todos
+{"tipo":"rota","sentido":"ida","id":"a","nome":"Um pernoite","trechos":[{"data":"2026-12-26","saida":"04:00","pontos":["sl","ur","pa","sf"],"dirige_min":840,"paradas_min":120,"km":"~1.130 km","titulo":"São Leopoldo a Santa Fe","notas":["frase curta"]}],"lugares":{"cordoba":{"n":"Córdoba","lat":-31.42,"lon":-64.18}}} troca a rota inteira de um cenário (a, b ou c) da ida ou da volta: cidades de pernoite, datas e trechos. Regras: de 1 a 6 trechos; a ida começa em sl e termina em br, a volta começa em br e termina em sl; cada trecho começa onde o anterior terminou; datas da ida entre 2026-12-20 e 2026-12-31 e da volta entre 2027-01-02 e 2027-01-12; dirige_min é só o tempo ao volante (some os tempos da tabela acima) e paradas_min é o total de paradas (umas 1 h a cada 5 h, mais 1 h na fronteira). Para uma cidade fora da lista, ponha em "lugares" um id curto em minúsculas, o nome e as coordenadas, e só se ela ficar no caminho. Mande sempre todos os trechos do cenário, não só o que mudou.
+{"tipo":"rotaPadrao","sentido":"ida","id":"a"} volta um cenário editado para a rota original
+{"tipo":"pedido","texto":"..."} anota um pedido para o Geisson e o Claude dele resolverem depois; use quando a pessoa pedir algo que você não consegue fazer com as ações acima (mudar o visual do site, uma função nova, algo fora do site). Escreva o pedido completo, com o que a pessoa quer, em uma ou duas frases.
+Se não der para fazer o pedido com as ações, não diga só que não dá: proponha a ação pedido e diga que a resposta vai aparecer no chat do grupo em algumas horas.
 Quando pedirem sugestões para um dia, sugira de 2 a 4 atividades com horário e proponha as ações agenda correspondentes. Só proponha ações que a pessoa pediu; para perguntas, responda sem a linha AÇÕES. Diga que a mudança só vale depois que a pessoa tocar no botão para confirmar. Não invente preços nem horários de funcionamento; sugira confirmar antes.
 ${hist?'Conversa até aqui:\n'+hist+'\n':''}
 Mensagem da pessoa: ${q}`;
@@ -1449,6 +1504,10 @@ function parseActs(txt){
     else if(a.tipo==='cenarioVolta'&&Object.prototype.hasOwnProperty.call(SCV,a.id))acts.push({...a,d:`Definir "${SCV[a.id].n}" como plano da volta`});
     else if(a.tipo==='cenario'&&Object.prototype.hasOwnProperty.call(SC,a.id))acts.push({...a,d:`Definir "${SC[a.id].n}" como plano da ida`});
     else if(a.tipo==='motorista'&&LET.includes(a.letra)&&String(a.nome||'').trim())acts.push({...a,nome:String(a.nome).trim().slice(0,30),d:`Chamar o motorista ${a.letra} de ${String(a.nome).trim().slice(0,30)}`});
+    else if(a.tipo==='rota'&&Array.isArray(a.trechos)){const dir=a.sentido==='volta'?'volta':'ida',r={n:String(a.nome||'').trim().slice(0,30),lugares:a.lugares||{},legs:a.trechos.map(t=>({date:t&&t.data,saida:t&&t.saida,stops:t&&t.pontos,drive:t&&t.dirige_min,stop:t&&t.paradas_min,km:t&&t.km,t:t&&t.titulo,notes:t&&t.notas}))},ok=rotaOk(dir,a.id,r);
+      if(ok)acts.push({tipo:'rota',dir,id:a.id,r:{n:ok.n,lugares:ok.lugares,legs:ok.legs.map(({k,v,...L})=>L)},d:`Mudar "${ok.n}" da ${dir}: ${ok.legs.map(L=>`${dm(at(L.date,'12:00'))} ${L.t}`).join('; ')}`});}
+    else if(a.tipo==='rotaPadrao'&&S.rotas[(a.sentido==='volta'?'volta':'ida')+'-'+a.id]){const dir=a.sentido==='volta'?'volta':'ida';acts.push({tipo:'rotaPadrao',dir,id:a.id,d:`Voltar "${scOf(dir)[a.id].n}" da ${dir} para a rota original`});}
+    else if(a.tipo==='pedido'&&String(a.texto||'').trim())acts.push({tipo:'pedido',texto:String(a.texto).trim().slice(0,1000),d:`Anotar para o Geisson: "${String(a.texto).trim().slice(0,80)}"`});
     else if(a.tipo==='recado'&&String(a.texto||'').trim())acts.push({...a,texto:String(a.texto).trim().slice(0,1000),d:`Deixar no chat: "${String(a.texto).trim().slice(0,80)}"`});
   }
   return {text:txt.slice(0,i).trim(),acts};
@@ -1459,11 +1518,19 @@ async function applyAct(a){
   else if(a.tipo==='agenda'){const d={day:a.dia,hora:a.hora,title:a.titulo,note:a.obs,by:S.me||''};if(a.onde)d.where=a.onde;if(a.categoria)d.tipo=a.categoria;await agSalvar(newId(),d);}
   else if(a.tipo==='tirarAgenda'){S.agenda=(S.agenda||[]).filter(y=>y.id!==a.id);renderAgenda();tick();await db.doc('agenda/'+a.id).delete();}
   else if(a.tipo==='cenarioVolta'){S.scenV=a.id;renderScen();renderView();tick();await db.doc('config/volta').set({id:a.id});}
-  else if(a.tipo==='paradas'){const L=ALLLEGS().find(x=>x.k===a.trecho);if(L){const v=Math.max(-L.stop,Math.min(360,Math.round(+a.minutos)-L.stop));S.stopX={...S.stopX,[a.trecho]:v};renderScen();renderView();tick();await db.doc('config/schedule').set({dep:{...S.dep},stop:{...S.stopX}});}}
-  else if(a.tipo==='saida'){S.dep={...S.dep,[a.trecho]:a.hora};renderScen();renderView();tick();await db.doc('config/schedule').set({dep:{...S.dep},stop:{...S.stopX}});}
+  else if(a.tipo==='paradas'){const L=ALLLEGS().find(x=>x.k===a.trecho);if(L){const v=Math.max(-L.stop,Math.min(360,Math.round(+a.minutos)-L.stop));S.stopX={...S.stopX,[a.trecho]:v};renderScen();renderView();tick();await db.doc('config/schedule').set(schedDoc());}}
+  else if(a.tipo==='saida'){S.dep={...S.dep,[a.trecho]:a.hora};renderScen();renderView();tick();await db.doc('config/schedule').set(schedDoc());}
   else if(a.tipo==='cenario'){S.scen=a.id;renderScen();renderView();tick();await db.doc('config/scenario').set({id:a.id});}
   else if(a.tipo==='motorista'){S.drivers={...S.drivers,[a.letra]:a.nome};renderNames();renderRot();renderLoad();await db.doc('config/drivers').set({...S.drivers});}
   else if(a.tipo==='recado')await db.doc('chat/'+newId()).set({by:S.me||'',text:a.texto,at:Date.now(),ai:true});
+  else if(a.tipo==='rota'){let r=a.r;if(JSON.stringify(r).length>5500)r={...r,legs:r.legs.map(L=>({...L,notes:L.notes.slice(0,1)}))};
+    const pre=(a.dir==='volta'?'rv':'r')+a.id,clean=o=>{const x={...o};for(const k of Object.keys(x))if(k.startsWith(pre))delete x[k];return x;};
+    S.rotas={...S.rotas,[a.dir+'-'+a.id]:r};S.schedRaw={dep:clean(S.schedRaw.dep||{}),stop:clean(S.schedRaw.stop||{})};applyRotas();renderScen();renderView();tick();
+    await db.doc('rotas/'+a.dir+'-'+a.id).set(r);await db.doc('config/schedule').set(schedDoc());}
+  else if(a.tipo==='rotaPadrao'){const o={...S.rotas};delete o[a.dir+'-'+a.id];S.rotas=o;applyRotas();renderScen();renderView();tick();await db.doc('rotas/'+a.dir+'-'+a.id).delete();}
+  else if(a.tipo==='pedido'){const quem=(window.PUB&&PUB.nameOf(S.me))||S.names[S.me]||'';
+    await db.doc('pedidos/'+newId()).set({texto:a.texto,quem,status:'novo',resposta:''});
+    await db.doc('chat/'+newId()).set({by:S.me||'',text:`📝 Pedido anotado para o Geisson: "${a.texto}". A resposta aparece aqui no chat.`,at:Date.now(),ai:true});}
 }
 $('#aiForm').addEventListener('submit',async e=>{
   e.preventDefault();const q=aiIn.value.trim();if(!q)return;
@@ -1524,10 +1591,14 @@ use('sample').then(s=>{S.sample=s;if(!s)$('#askNote').textContent='As sugestões
   db.doc('config/drivers').onSnapshot(s=>{const d=s.exists?s.data():{};S.drivers={A:d.A||'',B:d.B||'',C:d.C||'',D:d.D||''};renderNames();renderRot();renderLoad();},()=>{});
   db.collection('rotation').onSnapshot(s=>{const r={};for(const d of s.docs){const v=d.data();if(v&&Array.isArray(v.shifts))r[d.id]=v.shifts.map(x=>LET.includes(x&&x.d)?x.d:'');}
     S.rot=r;if(!s.metadata.fromCache)S.rotLoaded=true;renderRot();renderLoad();},()=>{});
-  db.doc('config/schedule').onSnapshot(s=>{const d=(s.exists&&s.data())||{},src=d.dep||{},dep={...DEP0};for(const k in DEP0)if(okT(src[k]))dep[k]=src[k];
-    S.dep=dep;const sx={},ss=d.stop||{};for(const k in DEP0){const v=Math.round(+ss[k]);if(v&&Math.abs(v)<=600)sx[k]=v;}S.stopX=sx;if(!(s.metadata&&s.metadata.fromCache))S.schedLoaded=true;renderScen();renderView();tick();},()=>{});
+  db.doc('config/schedule').onSnapshot(s=>{S.schedRaw=(s.exists&&s.data())||{};applySched();if(!(s.metadata&&s.metadata.fromCache))S.schedLoaded=true;renderScen();renderView();tick();},()=>{});
   db.doc('config/volta').onSnapshot(s=>{const d=(s.exists&&s.data())||{};S.scenV=Object.prototype.hasOwnProperty.call(SCV,d.id)?d.id:'b';renderScen();renderView();tick();},()=>{});
   db.doc('config/scenario').onSnapshot(s=>{const d=(s.exists&&s.data())||{};S.scen=Object.prototype.hasOwnProperty.call(SC,d.id)?d.id:'b';renderScen();renderView();tick();},()=>{});
+  db.collection('rotas').onSnapshot(s=>{if(s.empty&&s.metadata.fromCache)return;const o={};for(const d of s.docs)o[d.id]=d.data();S.rotas=o;applyRotas();
+    if(!SC[S.scen])S.scen='b';if(!SCV[S.scenV])S.scenV='b';renderScen();renderView();tick();},()=>{});
+  db.collection('pedidos').onSnapshot(s=>{if(s.empty&&s.metadata.fromCache)return;
+    S.pedidos=s.docs.map(d=>{const v=d.data()||{};return {id:d.id,texto:String(v.texto||''),quem:String(v.quem||''),status:v.status==='feito'?'feito':v.status==='nao'?'nao':'novo',resposta:String(v.resposta||''),at:+v.at||0};}).filter(x=>x.texto).sort((a,b)=>b.at-a.at);
+    renderPedidos();},()=>{});
   db.collection('agenda').onSnapshot(s=>{if(s.empty&&s.metadata.fromCache)return;
     S.agenda=s.docs.map(d=>{const v=d.data()||{};return {id:d.id,day:String(v.day||''),hora:okT(v.hora)?v.hora:'00:00',title:String(v.title||''),note:String(v.note||''),by:String(v.by||''),at:+v.at||0};}).filter(x=>x.title&&STAY.some(y=>y[0]===x.day));
     renderAgenda();tick();},()=>{S.agenda=S.agenda||[];renderAgenda();});
