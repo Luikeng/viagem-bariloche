@@ -645,6 +645,8 @@ function legInfo(L,last){
   }
   return {dep,arr,total,light,lines,ci,long};
 }
+function hojeTxt(){const n=new Date(),T0=legsOf(S.scen)[0].I.dep,d=Math.ceil((at(iso(T0),'00:00')-at(iso(n),'00:00'))/864e5);
+  return `Agora é ${dmy(n)}/${loc(n).getUTCFullYear()}, ${hm(n)} no horário de Brasília. `+(d>0?`Faltam ${d} dias para a saída (${dmy(T0)}, ${hm(T0)}).`:d===0?`A saída é hoje, às ${hm(T0)}.`:`A viagem já começou: a saída foi em ${dmy(T0)}.`);}
 const legsOf=id=>SC[id].legs.map((L,i,a)=>({L,I:legInfo(L,i===a.length-1)}));
 const hrs=m=>{const h=m/60;return (Math.round(h*2)/2).toString().replace('.',',')+' h';};
 const restAfter=(ls,i)=>i<ls.length-1?Math.max(0,(ls[i+1].I.dep-ls[i].I.arr)/6e4):0;
@@ -1115,7 +1117,7 @@ $('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b
 function ctx(q){
   const t=tally();
   const plans=(S.plans||PLAN0.map(p=>({day:p[0],title:p[1],note:p[2]}))).map(p=>`${dayLabel(p.day)}: ${p.title}${p.note?' ('+p.note+')':''}${t[p.id]?' ['+t[p.id]+' votos]':''}`).join('\n');
-  return `Você ajuda um grupo de amigos brasileiros numa viagem de carro de São Leopoldo (RS) a Bariloche, na Argentina.
+  return `Você ajuda um grupo de amigos brasileiros numa viagem de carro de São Leopoldo (RS) a Bariloche, na Argentina. ${hojeTxt()}
 Dados da viagem:
 - Ida de carro, cenário escolhido pelo grupo: ${SC[S.scen].n} (${SC[S.scen].sub}).
 ${legsOf(S.scen).map(({L,I})=>`  ${dmy(I.dep)} ${hm(I.dep)} a ${dmy(I.arr)} ${hm(I.arr)}: ${L.t}`).join('\n')}
@@ -1173,7 +1175,7 @@ function aiCtx(q){
   const plans=(S.plans||PLAN0.map(p=>({day:p[0],title:p[1],note:p[2]}))).map(p=>`  ${p.day} (${dayLabel(p.day)}): ${p.title}${p.note?' ('+p.note+')':''}${t[p.id]?' ['+t[p.id]+' votos]':''}`).join('\n');
   const chat=S.chat.slice(-12).map(m=>`  ${m.ai?'Claude':nm(m.by)}: ${m.text.slice(0,300)}`).join('\n');
   const hist=aiHist.slice(-6).map(([w,x])=>`${w==='me'?'Pessoa':'Você'}: ${x}`).join('\n');
-  return `Você é o assistente do site de uma viagem de carro de um grupo de amigos brasileiros, de São Leopoldo (RS) a Bariloche. Fale em português do Brasil, como numa conversa de WhatsApp: resposta curta e direta, de 1 a 4 frases (no máximo 80 palavras), em texto simples, sem asteriscos, sem negrito, sem títulos e sem listas, a não ser que a pessoa peça opções. Horários no formato 24h (como 05:30).
+  return `Você é o assistente do site de uma viagem de carro de um grupo de amigos brasileiros, de São Leopoldo (RS) a Bariloche. ${hojeTxt()} Fale em português do Brasil, como numa conversa de WhatsApp: resposta curta e direta, de 1 a 4 frases (no máximo 80 palavras), em texto simples, sem asteriscos, sem negrito, sem títulos e sem listas, a não ser que a pessoa peça opções. Horários no formato 24h (como 05:30).
 Dados da viagem:
 - Hospedagem: casa alugada em Bariloche, de 28/12/2026 a 04/01/2027, check-in depois das 15:00.
 - 4 motoristas revezando a cada 2 horas: A=${drv('A')}, B=${drv('B')}, C=${drv('C')}, D=${drv('D')}. Álcool zero para quem dirige.
