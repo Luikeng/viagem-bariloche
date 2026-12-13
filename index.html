@@ -154,6 +154,17 @@ nav a:hover{color:var(--acc)}
 .day .meta b{color:var(--ink)}
 .day ul{margin:8px 0 0;padding-left:18px}
 .day li{margin:4px 0}
+#rota.collapsed .wrap>*:not(.scene):not(#rotaMini):not(#live){display:none!important}
+.rmini{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:16px}
+.rmini p{margin:0 0 12px}
+.dirtabs{margin:16px 0 8px}
+.dirtabs button{font-size:17px;padding:10px 18px}
+.ag{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:8px}
+.ag .h{font:700 20px Inter,sans-serif;color:var(--accink)}
+.ag p{margin:4px 0 0;color:var(--mut);font-size:15px}
+.ag .by{font-size:13px;color:var(--mut);margin-top:6px}
+.ag.now{border:2px solid var(--lake)}
+.ag.past{opacity:.6}
 .planb{margin-top:16px;background:var(--soft);border-radius:14px;padding:14px 16px}
 /* drivers */
 .names{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;margin-top:18px}
@@ -305,8 +316,8 @@ footer ul{padding-left:18px;margin:8px 0 0}
 <div class="top">
 <div>
 <h1>Bariloche de carro</h1>
-<p>De São Leopoldo até o lago Nahuel Huapi em 3 dias, cerca de 2.900 km. Estadia em Bariloche de 28/12/2026 a 04/01/2027.</p>
-<div class="cta"><a href="#rota">Ver a rota</a><a href="#roteiro">Votar nos passeios</a></div>
+<p id="heroP">De São Leopoldo até o lago Nahuel Huapi em 3 dias, cerca de 2.900 km. Estadia em Bariloche de 28/12/2026 a 04/01/2027.</p>
+<div class="cta" id="heroCta"><a href="#rota">Ver a rota</a><a href="#roteiro">Votar nos passeios</a></div>
 </div>
 <div class="glass">
 <p id="countLabel">Faltam para a saída</p>
@@ -315,7 +326,7 @@ footer ul{padding-left:18px;margin:8px 0 0}
 </div>
 </header>
 
-<section class="band"><div class="wrap">
+<section class="band" id="essencial"><div class="wrap">
 <h2>O essencial da viagem</h2>
 <div class="big">
 <div><b>~2.900 km</b><span>de 2 a 4 dias de estrada, conforme o cenário</span></div>
@@ -347,8 +358,10 @@ footer ul{padding-left:18px;margin:8px 0 0}
 <g transform="translate(170 170)"><path d="M0 0 L6 -96 L12 0Z" fill="#6c6f70"/><g stroke="#4a4d4e" stroke-width="5" stroke-linecap="round"><path d="M6 -96 L-34 -120 M6 -96 L44 -114 M6 -96 L10 -142 M6 -96 L-22 -62 M6 -96 L36 -66"/></g><circle cx="6" cy="-96" r="6" fill="#2f3233"/></g>
 <g transform="translate(985 196)"><rect x="-26" y="-24" width="52" height="24" fill="#f4f1ea"/><rect x="-32" y="-30" width="64" height="8" fill="#ff7a59"/><rect x="-6" y="-14" width="12" height="14" fill="#5a4a2f"/></g>
 <g transform="translate(640 232) scale(.9)"><path d="M-40 6 L-36 -6 L-20 -10 L-10 -22 L18 -22 L30 -10 L40 -6 L42 6Z" fill="#ff7a59"/><path d="M-8 -19 L16 -19 L25 -10 L-17 -10Z" fill="#cfe9ef"/><circle cx="-22" cy="8" r="8" fill="#1b1b1b"/><circle cx="24" cy="8" r="8" fill="#1b1b1b"/></g>
-</svg><h2>Rota e cenários</h2></div>
-<p class="lead">Três jeitos de ir. Marque o seu preferido e mude a hora de saída: o resto se ajusta sozinho.</p>
+</svg><h2>Rotas de ida e volta</h2></div>
+<div class="rmini" id="rotaMini" hidden><p id="rotaMiniTxt"></p><button type="button" class="pri" id="rotaShow">Ver as rotas</button></div>
+<div class="daytabs dirtabs" id="dirTabs" role="group" aria-label="Escolher ida ou volta"><button type="button" data-dir="ida" aria-pressed="true">🏔️ Ida</button><button type="button" data-dir="volta" aria-pressed="false">🏠 Volta</button></div>
+<p class="lead" id="rotaLead">Três jeitos de ir. Marque o seu preferido e mude a hora de saída: o resto se ajusta sozinho.</p>
 <p class="swipe">👉 Arraste para o lado para ver os 3 jeitos. Nos dias, use −30 e +30 para mudar a saída e as paradas.</p>
 <div class="scen" id="scen"></div>
 <h3 id="scenTitle" style="margin-top:32px;font-size:24px"></h3>
@@ -404,6 +417,20 @@ footer ul{padding-left:18px;margin:8px 0 0}
 <div><b>Dicas práticas</b><ul><li>Gasolina comum se chama "Súper". Em La Pampa e Río Negro, abastecer sempre que o tanque chegar à metade.</li><li>Cartão internacional e alguns pesos ou dólares em espécie para postos pequenos e pedágios.</li><li>eSIM ou roaming e mapas offline: o sinal cai no pampa.</li><li>Água e lanche no carro, e casaco à mão no dia 3.</li></ul></div>
 </div>
 <p class="note">As exigências vêm de blogs de viagem e mudam com o tempo. Vale confirmar com a seguradora da Carta Verde e no site oficial da Argentina antes de sair.</p>
+</div></section>
+
+<section class="band alt" id="agenda"><div class="wrap">
+<h2>📅 Agenda em Bariloche</h2>
+<p class="lead">O plano de cada dia, com horário. Monte aqui, peça ao Claude ou puxe um passeio do roteiro.</p>
+<div class="daytabs" id="agDays" role="group" aria-label="Escolher o dia"></div>
+<div id="agList"></div>
+<div class="acts" style="margin-top:12px"><button type="button" id="agSug">✨ Pedir sugestões ao Claude para este dia</button></div>
+<form class="form" id="agForm">
+<b id="agFormT">Pôr na agenda</b>
+<div class="two"><input type="time" id="agHora" step="300" value="10:00" aria-label="Horário" required><input id="agTitle" maxlength="120" placeholder="O quê, por exemplo Cerro Campanario" aria-label="Atividade" required></div>
+<textarea id="agNote" maxlength="400" placeholder="Detalhes (opcional): reserva, quem vai, o que levar" aria-label="Detalhes"></textarea>
+<div class="acts"><button class="pri" id="agAdd">Salvar na agenda</button><button type="button" id="agCancel" hidden>Cancelar</button></div>
+</form>
 </div></section>
 
 <section class="band" id="roteiro"><div class="wrap">
@@ -604,7 +631,27 @@ c:{n:'Confortável',sub:'4 dias, 3 noites de hotel',legs:[
  pros:['Dias mais leves e fronteira de manhã'],
  cons:['Chega 29/12: perde 1 diária em Bariloche']}
 };
-const DEP0={a1:'06:00',d1:'04:00',d2:'07:00',d3:'05:30',c1:'08:00',c2:'07:00',c3:'07:00',c4:'05:30'};
+const NV1=['Sair cedo: o trecho bonito, do lago ao vale do Limay, fica com luz de manhã.','Encher o tanque em Piedra del Águila e em Neuquén: depois vêm trechos longos sem posto até General Acha.','Há buracos relatados na RN-237 e na RN-151: ir mais devagar.'];
+const NV2=['RN-35 e RN-33, por Venado Tuerto: pampa reta e tranquila.','Dia mais leve, bom para descansar.'];
+const NV3=['Túnel subfluvial até Paraná, depois RN-127 e RN-14 até Paso de los Libres.','Fronteira na volta: documentos e notas das compras à mão.','Depois da ponte, BR-290 e BR-386 até São Leopoldo.'];
+const SCV={
+a:{n:'Sem descanso',sub:'Direto, sem hotel',legs:[
+ {k:'va1',v:1,date:'2027-01-04',t:'Bariloche a São Leopoldo, direto',km:'~2.890 km',drive:35*60,stop:300,stops:['br','pda','nq','ga','sr','gp','vt','sf','pa','ur','sl'],notes:['Mesmas estradas, sem pernoite.','Sair cedo para fazer o trecho bonito com luz.','De noite, abastecer sempre que o tanque chegar à metade.']}],
+ pros:['Em casa no dia seguinte'],cons:['Uma noite inteira dirigindo, já cansados da viagem']},
+b:{n:'Pouco descanso',sub:'3 dias, 2 noites de hotel',legs:[
+ {k:'vb1',v:1,date:'2027-01-04',t:'Bariloche a Santa Rosa',km:'~930 km',drive:11*60,stop:90,stops:['br','pda','nq','ga','sr'],notes:NV1},
+ {k:'vb2',v:1,date:'2027-01-05',t:'Santa Rosa a Santa Fe',km:'~830 km',drive:10*60,stop:60,stops:['sr','gp','vt','sf'],notes:NV2},
+ {k:'vb3',v:1,date:'2027-01-06',t:'Santa Fe a São Leopoldo',km:'~1.130 km',drive:14*60,stop:120,stops:['sf','pa','ur','sl'],notes:NV3}],
+ pros:['Volta em 3 dias, sem perder tempo'],cons:['Último dia puxado: 16 h de estrada']},
+c:{n:'Confortável',sub:'4 dias, 3 noites de hotel',legs:[
+ {k:'vc1',v:1,date:'2027-01-04',t:'Bariloche a Santa Rosa',km:'~930 km',drive:11*60,stop:90,stops:['br','pda','nq','ga','sr'],notes:NV1},
+ {k:'vc2',v:1,date:'2027-01-05',t:'Santa Rosa a Santa Fe',km:'~830 km',drive:10*60,stop:60,stops:['sr','gp','vt','sf'],notes:NV2},
+ {k:'vc3',v:1,date:'2027-01-06',t:'Santa Fe a Uruguaiana',km:'~490 km',drive:330,stop:120,stops:['sf','pa','ur'],notes:['Túnel até Paraná e RN-14 até a fronteira, sem pressa.','Fronteira com calma; as paradas incluem cerca de 1 hora para a aduana.','Dormir em Uruguaiana, já no Brasil.']},
+ {k:'vc4',v:1,date:'2027-01-07',t:'Uruguaiana a São Leopoldo',km:'~640 km',drive:8*60,stop:90,stops:['ur','sl'],notes:['BR-290 e BR-386 até em casa.','Dia curto: chega à tarde.']}],
+ pros:['Dias mais leves e fronteira com calma'],cons:['Chega só em 07/01, com 1 noite a mais de hotel']}
+};
+const DEP0={a1:'06:00',d1:'04:00',d2:'07:00',d3:'05:30',c1:'08:00',c2:'07:00',c3:'07:00',c4:'05:30',va1:'06:00',vb1:'06:00',vb2:'07:00',vb3:'05:00',vc1:'06:00',vc2:'07:00',vc3:'07:00',vc4:'07:00'};
+const ALLLEGS=()=>[...Object.values(SC),...Object.values(SCV)].flatMap(x=>x.legs);
 const DEFROT={d1:'ABCDABCD',d2:'CDABCD',d3:'BADCBAD'};
 const WD=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 const p2=n=>String(n).padStart(2,'0');
@@ -618,9 +665,11 @@ const mins=t=>{const [h,m]=String(t).split(':').map(Number);return h*60+m;};
 const dur=m=>{const h=Math.floor(m/60),r=Math.round(m%60);return r?`${h} h ${p2(r)}`:`${h} h`;};
 const okT=t=>/^([01]\d|2[0-3]):[0-5]\d$/.test(String(t));
 const CHECKIN=at('2026-12-28','15:00');
-S.dep={...DEP0};S.stopX={};S.scen='b';S.view=null;S.schedLoaded=false;
+S.dep={...DEP0};S.stopX={};S.scen='b';S.scenV='b';S.dir='ida';S.view=null;S.schedLoaded=false;
 const depOf=k=>okT(S.dep[k])?S.dep[k]:DEP0[k];
-const view=()=>S.view||S.scen;
+const scOf=dir=>(dir||S.dir)==='volta'?SCV:SC;
+const chosenOf=dir=>(dir||S.dir)==='volta'?S.scenV:S.scen;
+const view=()=>S.view||chosenOf();
 const stopOf=L=>Math.max(0,L.stop+(+(S.stopX||{})[L.k]||0));
 function legInfo(L,last){
   const total=L.drive+stopOf(L),dep=at(L.date,depOf(L.k)),arr=new Date(dep.getTime()+total*6e4);
@@ -636,7 +685,7 @@ function legInfo(L,last){
   }
   const lines=[];let ci=null;
   if(!long&&dep<at(L.date,SUN[start][0]))lines.push(`🌙 Sai no escuro: o sol nasce às ${SUN[start][0]}.`);
-  if(last){
+  if(last&&!L.v){
     if(arr<CHECKIN){
       const ideal=new Date(CHECKIN.getTime()-total*6e4);
       ci={cls:'warn',txt:'chega antes do check-in'};
@@ -645,9 +694,9 @@ function legInfo(L,last){
   }
   return {dep,arr,total,light,lines,ci,long};
 }
-function hojeTxt(){const n=new Date(),T0=legsOf(S.scen)[0].I.dep,d=Math.ceil((at(iso(T0),'00:00')-at(iso(n),'00:00'))/864e5);
+function hojeTxt(){const n=new Date(),T0=legsOf(S.scen,'ida')[0].I.dep,d=Math.ceil((at(iso(T0),'00:00')-at(iso(n),'00:00'))/864e5);
   return `Agora é ${dmy(n)}/${loc(n).getUTCFullYear()}, ${hm(n)} no horário de Brasília. `+(d>0?`Faltam ${d} dias para a saída (${dmy(T0)}, ${hm(T0)}).`:d===0?`A saída é hoje, às ${hm(T0)}.`:`A viagem já começou: a saída foi em ${dmy(T0)}.`);}
-const legsOf=id=>SC[id].legs.map((L,i,a)=>({L,I:legInfo(L,i===a.length-1)}));
+const legsOf=(id,dir)=>scOf(dir)[id].legs.map((L,i,a)=>({L,I:legInfo(L,i===a.length-1)}));
 const hrs=m=>{const h=m/60;return (Math.round(h*2)/2).toString().replace('.',',')+' h';};
 const restAfter=(ls,i)=>i<ls.length-1?Math.max(0,(ls[i+1].I.dep-ls[i].I.arr)/6e4):0;
 const sumsOf=ls=>({drive:ls.reduce((a,x)=>a+x.L.drive,0),stop:ls.reduce((a,x)=>a+stopOf(x.L),0),rest:ls.reduce((a,x,i)=>a+restAfter(ls,i),0)});
@@ -658,17 +707,17 @@ function prefTally(){const t={};for(const v of Object.values(S.votes))for(const 
 const myPref=()=>{const v=S.votes[S.me]||{};const k=Object.keys(v).find(x=>x.startsWith('sc-')&&v[x]===1);return k?k.slice(3):null;};
 function renderScen(){
   const t=prefTally(),my=myPref(),w=S.canWrite&&!!S.db;
-  $('#scen').innerHTML=Object.entries(SC).map(([id,s])=>{
+  $('#scen').innerHTML=Object.entries(scOf()).map(([id,s])=>{
     const ls=legsOf(id),f=ls[0].I,l=ls[ls.length-1].I;
     const nights=s.legs.slice(0,-1).map(L=>STOPS[L.stops[L.stops.length-1]].n);
-    const sm=sumsOf(ls),chosen=S.scen===id,viewing=view()===id;
+    const sm=sumsOf(ls),chosen=chosenOf()===id,viewing=view()===id;
     return `<article class="sc${chosen?' chosen':''}${viewing?' viewing':''}">
 <div class="sc-h"><h3>${s.n}</h3>${chosen?'<span class="pill ok">plano do grupo</span>':''}</div>
 <p class="sub">${s.sub}</p>
 <div class="stats"><div class="st"><span class="ic" aria-hidden="true">🚗</span><b>${hrs(sm.drive)}</b><small>dirigindo</small></div>
 <div class="st"><span class="ic" aria-hidden="true">🛏️</span><b>${hrs(sm.rest)}</b><small>de descanso</small></div>
 <div class="st"><span class="ic" aria-hidden="true">☕</span><b>${hrs(sm.stop)}</b><small>de paradas</small></div></div>
-<p class="when">🏁 ${dmy(f.dep)}, ${hm(f.dep)} &nbsp;→&nbsp; 🏔️ ${dmy(l.arr)}, ${hm(l.arr)}</p>
+<p class="when">🏁 ${dmy(f.dep)}, ${hm(f.dep)} &nbsp;→&nbsp; ${S.dir==='volta'?'🏠':'🏔️'} ${dmy(l.arr)}, ${hm(l.arr)}</p>
 <p class="small" style="margin:0;color:var(--mut)">${nights.length?'Dorme em '+esc(nights.join(' e ')):'Sem pernoite'}</p>
 ${l.ci?`<p style="margin:6px 0"><span class="pill warn" style="margin:0">${l.ci.txt}</span></p>`:''}
 <ul class="pc">${s.pros.map(x=>`<li class="pro">${x}</li>`).join('')}${s.cons.map(x=>`<li class="con">${x}</li>`).join('')}</ul>
@@ -683,25 +732,26 @@ $('#scen').addEventListener('click',async e=>{
   if(b.dataset.p&&S.me){const id=b.dataset.p,mine=myPref(),v={...(S.votes[S.me]||{})};
     for(const k of Object.keys(v))if(k.startsWith('sc-'))delete v[k];if(mine!==id)v['sc-'+id]=1;
     S.votes={...S.votes,[S.me]:v};renderScen();voteBusy=voteBusy.then(()=>S.db.doc('votes/'+S.me).set({v})).catch(failed);}
-  else if(b.dataset.c){const id=b.dataset.c,prev=S.scen;
-    try{await S.db.doc('config/scenario').set({id});S.view=null;
-      toast(`"${SC[id].n}" agora é o plano do grupo.`,async()=>{try{await S.db.doc('config/scenario').set({id:prev});}catch(err){failed(err);}});}catch(err){failed(err);}}
+  else if(b.dataset.c){const id=b.dataset.c,prev=chosenOf(),doc=S.dir==='volta'?'config/volta':'config/scenario',lab=S.dir==='volta'?'da volta':'da ida';
+    if(S.dir==='volta')S.scenV=id;else S.scen=id;S.view=null;renderScen();renderView();tick();
+    try{await S.db.doc(doc).set({id});
+      toast(`"${scOf()[id].n}" agora é o plano ${lab}.`,async()=>{try{await S.db.doc(doc).set({id:prev});}catch(err){failed(err);}});}catch(err){failed(err);}}
 });
 function renderView(){
-  const id=view(),s=SC[id],ls=legsOf(id),multi=ls.length>1,w=S.canWrite&&!!S.db&&S.schedLoaded;
+  const id=view(),s=scOf()[id],ls=legsOf(id),multi=ls.length>1,w=S.canWrite&&!!S.db&&S.schedLoaded;
   if(S.hl>ls.length)S.hl=0;
-  $('#scenTitle').textContent='Detalhes: '+s.n+(id===S.scen?', o plano do grupo':'');
+  $('#scenTitle').textContent=(S.dir==='volta'?'Volta: ':'Ida: ')+s.n+(id===chosenOf()?', o plano do grupo':'');
   $('#daytabs').innerHTML=multi?['Todos os dias',...ls.map((x,i)=>'Dia '+(i+1)+' · '+dm(x.I.dep))].map((t,i)=>`<button type="button" data-d="${i}" aria-pressed="${i===S.hl}">${t}</button>`).join(''):'';
   safe($('#days'),()=>{
     $('#days').innerHTML=ls.map(({L,I},i)=>`<article class="day" style="--c:${COL[i]}"><h3>${multi?'Dia '+(i+1)+' · ':''}${dmy(I.dep)}</h3><p style="margin:4px 0 0;font-weight:600">${arrow(L.t)}</p>
 <div class="chips"><span>🚗 ${hrs(L.drive)} dirigindo</span><span>☕ ${hrs(stopOf(L))} de paradas</span>${i<ls.length-1?`<span>🛏️ ${hrs(restAfter(ls,i))} de descanso</span>`:''}<span>📏 ${L.km.replace('~','')}</span></div>
 <div class="sched"><div class="adj"><label for="dep-${L.k}" class="lb">🏁 Saída</label><button type="button" data-adj="dep" data-k="${L.k}" data-d="-30" aria-label="Sair 30 minutos antes" ${w?'':'disabled'}>−30</button><input type="time" id="dep-${L.k}" data-k="${L.k}" value="${depOf(L.k)}" step="300" ${w?'':'disabled'}><button type="button" data-adj="dep" data-k="${L.k}" data-d="30" aria-label="Sair 30 minutos depois" ${w?'':'disabled'}>+30</button></div>
 <div class="adj"><span class="lb">☕ Paradas</span><button type="button" data-adj="stop" data-k="${L.k}" data-d="-30" aria-label="Parar 30 minutos a menos" ${w?'':'disabled'}>−30</button><b class="val">${hrs(stopOf(L))}</b><button type="button" data-adj="stop" data-k="${L.k}" data-d="30" aria-label="Parar 30 minutos a mais" ${w?'':'disabled'}>+30</button></div>
-<div class="arr">🏔️ Chegada: <b>${iso(I.arr)!==L.date?dmy(I.arr)+', ':''}${hm(I.arr)}</b> <span class="pill ${I.light.cls}">${I.light.txt}</span>${I.ci?` <span class="pill warn">${I.ci.txt}</span>`:''}</div>
+<div class="arr">${L.v?'🏠':'🏔️'} Chegada: <b>${iso(I.arr)!==L.date?dmy(I.arr)+', ':''}${hm(I.arr)}</b> <span class="pill ${I.light.cls}">${I.light.txt}</span>${I.ci?` <span class="pill warn">${I.ci.txt}</span>`:''}</div>
 ${I.lines.map(x=>`<div class="small">${x}</div>`).join('')}</div>
 <details class="tips"><summary>💡 Dicas do trecho (${L.notes.length})</summary><ul>${L.notes.map(n=>`<li>${n}</li>`).join('')}</ul></details></article>`).join('');
   });
-  $('#planb').hidden=id!=='b';
+  $('#planb').hidden=id!=='b'||S.dir==='volta';
   drawMap();renderRot();renderLoad();
 }
 $('#days').addEventListener('change',async e=>{
@@ -716,7 +766,7 @@ $('#days').addEventListener('click',e=>{
   const b=e.target.closest('button[data-adj]');if(!b||!S.db)return;
   const k=b.dataset.k,d=+b.dataset.d;if(!(k in DEP0))return;
   if(b.dataset.adj==='dep'){const m=(mins(depOf(k))+d+1440)%1440;S.dep={...S.dep,[k]:p2(Math.floor(m/60))+':'+p2(m%60)};}
-  else{const L=Object.values(SC).flatMap(x=>x.legs).find(x=>x.k===k);if(!L)return;
+  else{const L=ALLLEGS().find(x=>x.k===k);if(!L)return;
     const cur=+(S.stopX[k]||0),nx=Math.min(360,Math.max(-L.stop,cur+d));if(nx===cur)return;S.stopX={...S.stopX,[k]:nx};}
   renderScen();renderView();tick();
   const nb=$(`#days button[data-adj="${b.dataset.adj}"][data-k="${k}"][data-d="${b.dataset.d}"]`);if(nb)nb.focus();
@@ -727,15 +777,107 @@ $('#daytabs').addEventListener('click',e=>{const b=e.target.closest('button');if
 
 /* ---------- contagem ---------- */
 const T2=new Date('2027-01-04T12:00:00-03:00');
-function tick(){
-  const ls=legsOf(S.scen),T0=ls[0].I.dep,T1=ls[ls.length-1].I.arr;
-  const now=new Date(),c=$('#count'),lb=$('#countLabel');
-  if(now<T0){lb.textContent=`Faltam para a saída, ${dm(T0)} às ${hm(T0)}`;const ms=T0-now,d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);
-    c.innerHTML=[[d,'dias'],[h,'horas'],[m,'min']].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');}
-  else if(now<T1){lb.textContent='Na estrada';c.innerHTML=`<div><b>Boa viagem</b><span>chegada prevista ${dm(T1)} às ${hm(T1)}</span></div>`;}
-  else if(now<T2){lb.textContent='Em Bariloche';c.innerHTML='<div><b>Aproveitem</b><span>check-out em 04/01</span></div>';}
-  else{lb.textContent='Viagem concluída';c.innerHTML='<div><b>Até a próxima</b><span></span></div>';}
+function fase(){
+  const q=(location.search.match(/[?&]fase=(antes|ida|la|volta|fim)\b/)||[])[1];if(q)return q;
+  const n=new Date(),ia=legsOf(S.scen,'ida'),vo=legsOf(S.scenV,'volta');
+  if(n<ia[0].I.dep)return 'antes';if(n<ia[ia.length-1].I.arr)return 'ida';
+  if(n<vo[0].I.dep)return 'la';if(n<vo[vo.length-1].I.arr)return 'volta';return 'fim';
 }
+const cdHtml=ms=>{ms=Math.max(0,ms);const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);
+  return [[d,'dias'],[h,'horas'],[m,'min']].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');};
+function proxAg(){const a=(S.agenda||[]).slice().sort((x,y)=>(x.day+x.hora).localeCompare(y.day+y.hora));
+  const n=new Date();return a.find(x=>at(x.day,x.hora)>=n)||(/[?&]fase=/.test(location.search)?a[0]:null)||null;}
+function tick(){
+  const f=fase(),ia=legsOf(S.scen,'ida'),vo=legsOf(S.scenV,'volta'),T0=ia[0].I.dep,T1=ia[ia.length-1].I.arr,V0=vo[0].I.dep,V1=vo[vo.length-1].I.arr;
+  const now=new Date(),c=$('#count'),lb=$('#countLabel');
+  if(f==='antes'){lb.textContent=`Faltam para a saída, ${dm(T0)} às ${hm(T0)}`;c.innerHTML=cdHtml(T0-now);}
+  else if(f==='ida'){lb.textContent='Na estrada';c.innerHTML=`<div><b>Boa viagem</b><span>chegada prevista ${dm(T1)} às ${hm(T1)}</span></div>`;}
+  else if(f==='la'){const p=proxAg();lb.textContent=p?'Próximo na agenda':'Em Bariloche';
+    c.innerHTML=p?`<div><b>${p.day===iso(now)?'':esc(dayLabel(p.day))+' '}${esc(p.hora)}</b><span>${esc(p.title)}</span></div>`:`<div><b>Aproveitem</b><span>volta em ${dm(V0)} às ${hm(V0)}</span></div>`;}
+  else if(f==='volta'){lb.textContent='Voltando para casa';c.innerHTML=`<div><b>Boa volta</b><span>chegada prevista ${dm(V1)} às ${hm(V1)}</span></div>`;}
+  else{lb.textContent='Viagem concluída';c.innerHTML='<div><b>Até a próxima</b><span></span></div>';}
+  applyFase(f);
+}
+/* o site muda de foco conforme a fase: antes/ida = rota de ida; em Bariloche = agenda e passeios; volta = rota de volta */
+const ORD={antes:['essencial','rota','motoristas','checklist','agenda','roteiro','chat','sugestoes'],
+  la:['agenda','roteiro','sugestoes','chat','rota','checklist','motoristas','essencial'],
+  volta:['rota','motoristas','chat','agenda','roteiro','checklist','sugestoes','essencial'],
+  fim:['agenda','roteiro','chat','rota','essencial','motoristas','checklist','sugestoes']};
+ORD.ida=ORD.antes;
+const HERO0={p:$('#heroP').innerHTML,cta:$('#heroCta').innerHTML};
+S.fase=null;S.rotaOpen=false;
+function applyFase(f){
+  f=f||fase();
+  const ia=legsOf(S.scen,'ida'),vo=legsOf(S.scenV,'volta'),V0=vo[0].I.dep;
+  const col=(f==='la'||f==='fim')&&!S.rotaOpen;
+  $('#rota').classList.toggle('collapsed',col);$('#rotaMini').hidden=!col;
+  if(col)$('#rotaMiniTxt').textContent=f==='la'?`✅ Ida feita. 🏠 Volta em ${dmy(V0)}, às ${hm(V0)}, no plano "${SCV[S.scenV].n}".`:'✅ Viagem feita. As rotas de ida e volta continuam aqui.';
+  if(S.fase===f)return;
+  const first=S.fase===null;S.fase=f;
+  const ft=document.querySelector('footer');
+  for(const id of ORD[f]){const el=$('#'+id);if(el)ft.before(el);}
+  ORD[f].forEach((id,i)=>{const el=$('#'+id);if(el)el.classList.toggle('alt',i%2===1);});
+  if(f==='la'){$('#heroP').textContent='Estamos em Bariloche até 04/01. Veja o que tem hoje e escolham os próximos passeios.';
+    $('#heroCta').innerHTML='<a href="#agenda">Agenda do dia</a><a href="#roteiro">Ideias de passeio</a>';}
+  else if(f==='volta'){$('#heroP').textContent='Voltando para São Leopoldo. Aqui ficam o plano da volta, os turnos e o chat.';
+    $('#heroCta').innerHTML='<a href="#rota">Ver a volta</a><a href="#chat">Chat do grupo</a>';}
+  else if(f==='fim'){$('#heroP').textContent='Viagem concluída. A agenda, o roteiro e as rotas ficam aqui de lembrança.';
+    $('#heroCta').innerHTML='<a href="#agenda">Ver a agenda</a><a href="#rota">Ver as rotas</a>';}
+  else{$('#heroP').innerHTML=HERO0.p;$('#heroCta').innerHTML=HERO0.cta;}
+  const dir=(f==='antes'||f==='ida')?'ida':'volta';
+  if(dir!==S.dir){S.dir=dir;S.view=null;S.hl=0;renderDir();renderScen();renderView();}
+  if(f==='la'&&!S.agDayTouched){const h=iso(new Date());if(STAY.some(x=>x[0]===h))S.agDay=h;renderAgenda();}
+}
+function renderDir(){
+  for(const b of $('#dirTabs').children)b.setAttribute('aria-pressed',b.dataset.dir===S.dir);
+  $('#rotaLead').textContent=S.dir==='volta'?'Três jeitos de voltar, saindo de Bariloche em 04/01. Marque o seu preferido e ajuste a saída: o resto se ajusta sozinho.':'Três jeitos de ir. Marque o seu preferido e mude a hora de saída: o resto se ajusta sozinho.';
+  $('#scen').setAttribute('aria-label',S.dir==='volta'?'Cenários da volta':'Cenários da ida');
+}
+$('#dirTabs').addEventListener('click',e=>{const b=e.target.closest('button[data-dir]');if(!b||b.dataset.dir===S.dir)return;
+  S.dir=b.dataset.dir;S.view=null;S.hl=0;renderDir();renderScen();renderView();});
+$('#rotaShow').addEventListener('click',()=>{S.rotaOpen=true;applyFase();if(LM)setTimeout(()=>{LM.invalidateSize();drawMap();},50);$('#dirTabs').scrollIntoView({behavior:'smooth',block:'start'});});
+
+/* ---------- agenda ---------- */
+S.agenda=null;S.agDay='2026-12-29';S.agDayTouched=false;let agEdit=null;
+function renderAgenda(){
+  const items=(S.agenda||[]),cnt={};for(const x of items)cnt[x.day]=(cnt[x.day]||0)+1;
+  $('#agDays').innerHTML=STAY.map(([d,l])=>`<button type="button" data-day="${d}" aria-pressed="${d===S.agDay}">${l}${cnt[d]?' · '+cnt[d]:''}</button>`).join('');
+  const w=S.canWrite&&!!S.db,now=new Date();
+  safe($('#agList'),()=>{
+    if(S.agenda===null){$('#agList').innerHTML=`<div class="empty">${S.db?'Carregando a agenda…':'A agenda abre quando o site estiver ligado à planilha.'}</div>`;return;}
+    const ds=items.filter(x=>x.day===S.agDay).sort((a,b)=>a.hora.localeCompare(b.hora));
+    if(!ds.length){$('#agList').innerHTML=`<div class="empty">Nada marcado em ${esc(dayLabel(S.agDay))}. Ponha algo abaixo ou peça sugestões ao Claude.</div>`;return;}
+    const nx=proxAg();
+    $('#agList').innerHTML=ds.map(x=>{const t=at(x.day,x.hora),past=t<now&&!(nx&&nx.id===x.id)&&iso(now)>=x.day&&!/[?&]fase=/.test(location.search);
+      return `<div class="ag${nx&&nx.id===x.id?' now':''}${past?' past':''}"><div class="h">${esc(x.hora)}</div><div><b>${esc(x.title)}</b>${x.note?`<p>${esc(x.note)}</p>`:''}${x.by?`<div class="by">por ${esc(nm(x.by))}</div>`:''}
+${w?`<div class="acts"><button type="button" data-ag="edit" data-id="${esc(x.id)}">Editar</button><button type="button" data-ag="del" data-id="${esc(x.id)}">Remover</button></div>`:''}</div></div>`;}).join('');
+  });
+  for(const el of ['#agHora','#agTitle','#agNote','#agAdd'])$(el).disabled=!w;
+  if(S.agenda)needNames(S.agenda.map(x=>x.by));
+}
+function agFormReset(){agEdit=null;$('#agTitle').value='';$('#agNote').value='';$('#agFormT').textContent='Pôr na agenda em '+dayLabel(S.agDay);$('#agAdd').textContent='Salvar na agenda';$('#agCancel').hidden=true;}
+$('#agDays').addEventListener('click',e=>{const b=e.target.closest('button[data-day]');if(!b)return;S.agDay=b.dataset.day;S.agDayTouched=true;if(!agEdit)agFormReset();renderAgenda();});
+$('#agList').addEventListener('click',async e=>{const b=e.target.closest('button[data-ag]');if(!b||!S.db)return;const x=(S.agenda||[]).find(y=>y.id===b.dataset.id);if(!x)return;
+  if(b.dataset.ag==='edit'){agEdit=x.id;$('#agHora').value=x.hora;$('#agTitle').value=x.title;$('#agNote').value=x.note||'';$('#agFormT').textContent='Editar: '+x.title;$('#agAdd').textContent='Salvar mudança';$('#agCancel').hidden=false;$('#agForm').scrollIntoView({behavior:'smooth',block:'center'});$('#agTitle').focus();}
+  else{const {id,...data}=x;S.agenda=S.agenda.filter(y=>y.id!==id);renderAgenda();tick();
+    try{await S.db.doc('agenda/'+id).delete();toast('Removido da agenda.',async()=>{try{await S.db.doc('agenda/'+id).set(data);}catch(err){failed(err);}});}catch(err){failed(err);}}
+});
+$('#agCancel').addEventListener('click',agFormReset);
+async function agSalvar(id,data){
+  S.agenda=[...(S.agenda||[]).filter(y=>y.id!==id),{id,...data}];renderAgenda();tick();
+  await S.db.doc('agenda/'+id).set(data);
+}
+$('#agForm').addEventListener('submit',async e=>{
+  e.preventDefault();if(!S.db)return;const title=$('#agTitle').value.trim().slice(0,120),hora=$('#agHora').value;if(!title||!okT(hora))return;
+  const old=agEdit&&(S.agenda||[]).find(y=>y.id===agEdit);
+  const data={day:old?old.day:S.agDay,hora,title,note:$('#agNote').value.trim().slice(0,400),by:(old&&old.by)||S.me||''};
+  const id=agEdit||newId();agFormReset();
+  try{await agSalvar(id,data);toast((old?'Agenda atualizada: ':'Na agenda: ')+dayLabel(data.day)+', '+hora+'.');}catch(err){failed(err);}
+});
+$('#agSug').addEventListener('click',()=>{
+  aiOpen(true);aiIn.value=`Sugira uma agenda para ${dayLabel(S.agDay)} em Bariloche, com horários, levando em conta o que já está marcado, o roteiro votado e o clima de verão.`;
+  $('#aiForm').requestSubmit();
+});
 setInterval(tick,30000);
 
 /* ---------- mapa ---------- */
@@ -785,7 +927,7 @@ function rotaDe(ids){
   return null;
 }
 function drawLeaflet(){
-  const s=SC[view()];LG.clearLayers();
+  const s=scOf()[view()];LG.clearLayers();
   $('#legDays').innerHTML=s.legs.map((x,i)=>`<span><i class="ln" style="background:var(--d${i+1})"></i>${s.legs.length>1?'Dia '+(i+1):'Trajeto'}</span>`).join('');
   const cs=getComputedStyle(document.documentElement),cor=i=>(cs.getPropertyValue('--d'+(i+1))||'').trim()||['#e07a5f','#3d85c6','#2a9d8f','#9b5de5'][i%4];
   const night=new Set(s.legs.slice(0,-1).map(L=>L.stops[L.stops.length-1]));
@@ -812,7 +954,7 @@ function drawLeaflet(){
 }
 function drawMap(){
   if(lmInit()){try{LM.invalidateSize();drawLeaflet();return;}catch(e){console.warn('mapa',e);LM=null;$('#lmap').hidden=true;$('#mapSvgWrap').hidden=false;window.L=undefined;}}
-  const s=SC[view()],W=Math.max(svg.clientWidth,560),pad=26,lat0=Math.cos(35*Math.PI/180);
+  const s=scOf()[view()],W=Math.max(svg.clientWidth,560),pad=26,lat0=Math.cos(35*Math.PI/180);
   const lons=Object.values(STOPS).map(x=>x.lon),lats=Object.values(STOPS).map(x=>x.lat);
   const minL=Math.min(...lons)-0.6,maxL=Math.max(...lons)+0.4,maxA=Math.max(...lats)+0.6,minA=Math.min(...lats)-0.6;
   const k=(W-2*pad)/((maxL-minL)*lat0),H=Math.round((maxA-minA)*k+2*pad);
@@ -914,8 +1056,9 @@ function velMedida(){
 }
 function liveEta(){
   const box=$('#liveEta');if(!LIVE.pos){box.innerHTML='';return;}
-  const here=[LIVE.pos.lat,LIVE.pos.lon],sc=SC[S.scen],legs=legsOf(S.scen),hoje=iso(new Date());
+  const here=[LIVE.pos.lat,LIVE.pos.lon],legs=[...legsOf(S.scen,'ida'),...legsOf(S.scenV,'volta')],hoje=iso(new Date());
   LIVE.hist.push({t:Date.now(),lat:here[0],lon:here[1]});
+  if(fase()==='la'){box.innerHTML='';LIVE.eta=null;return;}
   let idx=legs.findIndex(x=>x.L.date===hoje||(x.I.dep<=new Date()&&new Date()<=x.I.arr)),pr=null,r=null;
   const cand=idx>=0?[idx]:legs.map((_,i)=>i);
   for(const i of cand){const rr=rotaKm(legs[i].L.stops),pp=projetar(rr,here);if(!pr||pp.d<pr.d){pr=pp;r=rr;idx=i;}}
@@ -929,7 +1072,7 @@ function liveEta(){
   const sol=at(iso(eta),SUN[Lg.stops[Lg.stops.length-1]][1]),luz=(sol-eta)/6e4;
   const difTxt=Math.abs(dif)<15?'<span class="ok">no horário do plano</span>':dif>0?`<span class="${dif>90?'bad':'warn'}">${fmtDur(dif)} depois do plano (${hm(I.arr)})</span>`:`<span class="ok">${fmtDur(-dif)} antes do plano (${hm(I.arr)})</span>`;
   const luzTxt=luz>=45?'chegam com luz do dia':luz>=0?`chegam perto do pôr do sol (${hm(sol)})`:`chegam depois do pôr do sol (${hm(sol)}): atenção redobrada no escuro`;
-  const multi=sc.legs.length>1,diaTxt=multi?'Dia '+(idx+1)+' · ':'';
+  const diaTxt=legs[idx].L.v?'Volta · ':'Ida · ';
   LIVE.eta={txt:`Previsão ao vivo (${hm(new Date())}): ${Math.round(feito)} km feitos e ${Math.round(falta)} km até ${fim.n}. Chegada prevista às ${iso(eta)!==iso(new Date())?dm(eta)+' ':''}${hm(eta)}, ${Math.abs(dif)<15?'no horário do plano':dif>0?fmtDur(dif)+' depois do plano':fmtDur(-dif)+' antes do plano'}.`};
   box.innerHTML=`<div class="sub">${diaTxt}${esc(Lg.t)}${naEstrada?'':' · teste: hoje não é dia de estrada, então comparo com o horário do plano como se fosse hoje'}</div>
 <div class="big">Chegada em ${esc(fim.n)} às ${iso(eta)!==iso(new Date())?dm(eta)+' ':''}${hm(eta)}</div>
@@ -1003,7 +1146,7 @@ function shiftsOf(id){
   });
 }
 function renderRot(){
-  const id=view(),multi=SC[id].legs.length>1;
+  const id=view(),multi=scOf()[id].legs.length>1;
   safe($('#rot'),()=>{
     $('#rot').innerHTML=shiftsOf(id).map(({L,I,out},i)=>{const cross=iso(I.arr)!==L.date;
       return `<section><h3>${multi?'Dia '+(i+1)+' · ':''}${dmy(I.dep)}${cross?' a '+dm(I.arr):''}</h3>${out.map((s,j)=>{const t=(cross?dm(s.a)+' ':'')+hm(s.a)+'–'+hm(s.b);
@@ -1014,7 +1157,7 @@ function renderLoad(){
   const tot={A:0,B:0,C:0,D:0};
   for(const {out} of shiftsOf(view()))for(const s of out)tot[s.d]+=s.len/60;
   const mx=Math.max(...Object.values(tot),1);
-  $('#load').innerHTML=`<b>Horas ao volante na ida, cenário ${SC[view()].n.toLowerCase()}</b>`+LET.map(l=>`<div class="row"><span>${esc(drv(l))}</span><div class="bar"><i style="width:${(tot[l]/mx*100).toFixed(0)}%"></i></div><span>${tot[l].toFixed(1).replace('.0','').replace('.',',')} h</span></div>`).join('');
+  $('#load').innerHTML=`<b>Horas ao volante na ${S.dir==='volta'?'volta':'ida'}, cenário ${scOf()[view()].n.toLowerCase()}</b>`+LET.map(l=>`<div class="row"><span>${esc(drv(l))}</span><div class="bar"><i style="width:${(tot[l]/mx*100).toFixed(0)}%"></i></div><span>${tot[l].toFixed(1).replace('.0','').replace('.',',')} h</span></div>`).join('');
 }
 $('#rot').addEventListener('change',async e=>{
   const sel=e.target;if(!sel.dataset.k||!S.db)return;
@@ -1067,7 +1210,7 @@ function renderPlans(){
         const v=my[p.id]||0;
         return `<div class="plan ${best===p.id?'top':''}"><div class="vote"><button type="button" data-a="up" data-id="${esc(p.id)}" aria-pressed="${v===1}" aria-label="Votar a favor" ${S.canWrite&&S.me?'':'disabled'}>▲</button><b>${t[p.id]||0}</b><button type="button" data-a="down" data-id="${esc(p.id)}" aria-pressed="${v===-1}" aria-label="Votar contra" ${S.canWrite&&S.me?'':'disabled'}>▼</button></div>
 <div><b>${esc(p.title)}</b>${best===p.id?' <small style="color:var(--accink);font-weight:600">mais votado</small>':''}${p.note?`<p>${esc(p.note)}</p>`:''}${p.by?`<div class="by">sugerido por ${esc(nm(p.by))}</div>`:''}
-${S.canWrite?`<div class="acts"><button type="button" data-a="edit" data-id="${esc(p.id)}">Editar</button><button type="button" data-a="del" data-id="${esc(p.id)}">Remover</button></div>`:''}</div></div>`;}).join('')}</div>`;
+${S.canWrite?`<div class="acts"><button type="button" data-a="ag" data-id="${esc(p.id)}">📅 Pôr na agenda</button><button type="button" data-a="edit" data-id="${esc(p.id)}">Editar</button><button type="button" data-a="del" data-id="${esc(p.id)}">Remover</button></div>`:''}</div></div>`;}).join('')}</div>`;
     }).join('');
   });
   if(S.plans)needNames(S.plans.map(p=>p.by));
@@ -1077,6 +1220,8 @@ $('#plans').addEventListener('click',async e=>{
   const b=e.target.closest('button[data-a]');if(!b||!S.db)return;const a=b.dataset.a,id=b.dataset.id;
   if(a==='up'||a==='down'){if(!S.me)return;const v={...(S.votes[S.me]||{})};const n=a==='up'?1:-1;if(v[id]===n)delete v[id];else v[id]=n;
     S.votes={...S.votes,[S.me]:v};renderPlans();voteBusy=voteBusy.then(()=>S.db.doc('votes/'+S.me).set({v})).catch(failed);}
+  else if(a==='ag'){const p=S.plans.find(x=>x.id===id);if(!p)return;if(STAY.some(x=>x[0]===p.day))S.agDay=p.day;S.agDayTouched=true;agFormReset();
+    $('#agTitle').value=p.title;$('#agNote').value=p.note||'';renderAgenda();$('#agForm').scrollIntoView({behavior:'smooth',block:'center'});$('#agHora').focus();toast('Escolha o horário e toque em Salvar na agenda.');}
   else if(a==='edit'){editing=id;renderPlans();const f=$('#e-title');f&&f.focus();}
   else if(a==='cancel'){editing=null;document.activeElement.blur();renderPlans();}
   else if(a==='save'){const p=S.plans.find(x=>x.id===id);const title=$('#e-title').value.trim().slice(0,120);if(!p||!title)return;
@@ -1114,13 +1259,18 @@ $('#sendForm').addEventListener('submit',async e=>{e.preventDefault();const i=$(
 const CHIPS=['Restaurantes perto da casa','Onde parar para almoçar no dia 3','Plano para um dia de chuva','Onde passar o Réveillon','O que fazer no 01/01, com tudo fechado','Cervejarias e chocolaterias que valem a pena'];
 $('#chips').innerHTML=CHIPS.map(c=>`<button type="button">${c}</button>`).join('');
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b){$('#q').value=b.textContent;$('#q').focus();}});
+function agTxt(ids){return (S.agenda||[]).slice().sort((a,b)=>(a.day+a.hora).localeCompare(b.day+b.hora)).map(x=>`  ${ids?'['+x.id+'] ':''}${x.day} (${dayLabel(x.day)}) ${x.hora}: ${x.title}${x.note?' ('+x.note+')':''}`).join('\n');}
 function ctx(q){
   const t=tally();
   const plans=(S.plans||PLAN0.map(p=>({day:p[0],title:p[1],note:p[2]}))).map(p=>`${dayLabel(p.day)}: ${p.title}${p.note?' ('+p.note+')':''}${t[p.id]?' ['+t[p.id]+' votos]':''}`).join('\n');
   return `Você ajuda um grupo de amigos brasileiros numa viagem de carro de São Leopoldo (RS) a Bariloche, na Argentina. ${hojeTxt()}
 Dados da viagem:
 - Ida de carro, cenário escolhido pelo grupo: ${SC[S.scen].n} (${SC[S.scen].sub}).
-${legsOf(S.scen).map(({L,I})=>`  ${dmy(I.dep)} ${hm(I.dep)} a ${dmy(I.arr)} ${hm(I.arr)}: ${L.t}`).join('\n')}
+${legsOf(S.scen,'ida').map(({L,I})=>`  ${dmy(I.dep)} ${hm(I.dep)} a ${dmy(I.arr)} ${hm(I.arr)}: ${L.t}`).join('\n')}
+- Volta de carro, cenário escolhido: ${SCV[S.scenV].n} (${SCV[S.scenV].sub}).
+${legsOf(S.scenV,'volta').map(({L,I})=>`  ${dmy(I.dep)} ${hm(I.dep)} a ${dmy(I.arr)} ${hm(I.arr)}: ${L.t}`).join('\n')}
+- Agenda já marcada em Bariloche:
+${agTxt()||'  (vazia)'}
 - Hospedagem em Bariloche: casa alugada em Bariloche (o local exato fica só no servidor), de 28/12/2026 a 04/01/2027. Réveillon em Bariloche.
 - 4 motoristas revezando a cada 2 horas, de carro próprio. Álcool zero para quem dirige.
 - Roteiro atual em Bariloche:
@@ -1171,6 +1321,7 @@ try{const h=JSON.parse(localStorage.getItem('aiHist')||'[]');if(Array.isArray(h)
 function aiSave(){try{localStorage.setItem('aiHist',JSON.stringify(aiHist.slice(-30)));}catch(e){}}
 function aiCtx(q){
   const t=tally();
+  const legsV=Object.entries(SCV).map(([id,s])=>`Cenário de volta ${id} (${s.n}${id===S.scenV?', o escolhido pelo grupo':''}):\n`+s.legs.map((L,i)=>{const I=legInfo(L,i===s.legs.length-1);return `  trecho ${L.k}: ${L.t}, sai ${dmy(I.dep)} ${hm(I.dep)}, chega ${dmy(I.arr)} ${hm(I.arr)}, ${L.drive} min dirigindo e ${stopOf(L)} min de paradas`;}).join('\n')).join('\n');
   const legs=Object.entries(SC).map(([id,s])=>`Cenário ${id} (${s.n}${id===S.scen?', o escolhido pelo grupo':''}):\n`+s.legs.map((L,i)=>{const I=legInfo(L,i===s.legs.length-1);return `  trecho ${L.k}: ${L.t}, sai ${dmy(I.dep)} ${hm(I.dep)}, chega ${dmy(I.arr)} ${hm(I.arr)}, ${L.drive} min dirigindo e ${stopOf(L)} min de paradas`;}).join('\n')).join('\n');
   const plans=(S.plans||PLAN0.map(p=>({day:p[0],title:p[1],note:p[2]}))).map(p=>`  ${p.day} (${dayLabel(p.day)}): ${p.title}${p.note?' ('+p.note+')':''}${t[p.id]?' ['+t[p.id]+' votos]':''}`).join('\n');
   const chat=S.chat.slice(-12).map(m=>`  ${m.ai?'Claude':nm(m.by)}: ${m.text.slice(0,300)}`).join('\n');
@@ -1181,19 +1332,27 @@ Dados da viagem:
 - 4 motoristas revezando a cada 2 horas: A=${drv('A')}, B=${drv('B')}, C=${drv('C')}, D=${drv('D')}. Álcool zero para quem dirige.
 - Cenários da ida (horários de saída ajustáveis por trecho):
 ${legs}
-- Roteiro em Bariloche (dia em formato AAAA-MM-DD):
+- Cenários da volta (saída de Bariloche em 04/01):
+${legsV}
+- Fase da viagem agora: ${{antes:'antes da saída',ida:'na estrada, indo',la:'em Bariloche, foco em diversão e passeios',volta:'na estrada, voltando',fim:'viagem concluída'}[fase()]}.
+- Agenda em Bariloche, com horários (id entre colchetes):
+${agTxt(true)||'  (vazia)'}
+- Ideias de passeio votadas no roteiro (dia em formato AAAA-MM-DD):
 ${plans}
 - Últimas mensagens do chat do grupo:
 ${chat||'  (nenhuma)'}
 
 Se a pessoa pedir para mudar algo no site, explique em uma ou duas frases o que vai mudar e termine a resposta com uma única linha que comece exatamente com "AÇÕES:" seguida de uma lista JSON. Tipos permitidos:
-{"tipo":"passeio","dia":"2026-12-29","titulo":"...","obs":"..."} acrescenta um passeio ao roteiro (dias de 2026-12-28 a 2027-01-04)
+{"tipo":"agenda","dia":"2026-12-29","hora":"10:00","titulo":"...","obs":"..."} põe uma atividade com horário na agenda (dias de 2026-12-28 a 2027-01-04); use para montar o dia
+{"tipo":"tirarAgenda","id":"..."} tira um item da agenda, pelo id
+{"tipo":"passeio","dia":"2026-12-29","titulo":"...","obs":"..."} acrescenta uma ideia ao roteiro para o grupo votar
 {"tipo":"saida","trecho":"d1","hora":"05:00"} muda a hora de saída de um trecho (trechos: ${Object.keys(DEP0).join(', ')})
 {"tipo":"paradas","trecho":"d1","minutos":180} muda o tempo total de paradas de um trecho, em minutos
-{"tipo":"cenario","id":"b"} define o cenário do grupo (a, b ou c)
+{"tipo":"cenario","id":"b"} define o cenário da ida (a, b ou c)
+{"tipo":"cenarioVolta","id":"b"} define o cenário da volta (a, b ou c)
 {"tipo":"motorista","letra":"A","nome":"..."} dá nome a um motorista
 {"tipo":"recado","texto":"..."} deixa um recado no chat do grupo, para quem pediu deixar um aviso ou uma informação para todos
-Só proponha ações que a pessoa pediu; para perguntas, responda sem a linha AÇÕES. Diga que a mudança só vale depois que a pessoa tocar no botão para confirmar. Não invente preços nem horários de funcionamento; sugira confirmar antes.
+Quando pedirem sugestões para um dia, sugira de 2 a 4 atividades com horário e proponha as ações agenda correspondentes. Só proponha ações que a pessoa pediu; para perguntas, responda sem a linha AÇÕES. Diga que a mudança só vale depois que a pessoa tocar no botão para confirmar. Não invente preços nem horários de funcionamento; sugira confirmar antes.
 ${hist?'Conversa até aqui:\n'+hist+'\n':''}
 Mensagem da pessoa: ${q}`;
 }
@@ -1204,11 +1363,15 @@ function parseActs(txt){
   try{arr=JSON.parse(raw);}catch(e){arr=[];}
   if(!Array.isArray(arr))arr=[];
   const days=STAY.map(s=>s[0]),acts=[];
-  for(const a of arr.slice(0,5)){if(!a||typeof a!=='object')continue;
+  const legT=k=>(ALLLEGS().find(L=>L.k===k)||{}).t||k;
+  for(const a of arr.slice(0,8)){if(!a||typeof a!=='object')continue;
     if(a.tipo==='passeio'&&days.includes(a.dia)&&String(a.titulo||'').trim())acts.push({...a,titulo:String(a.titulo).trim().slice(0,120),obs:String(a.obs||'').trim().slice(0,400),d:`Adicionar "${String(a.titulo).trim().slice(0,60)}" em ${dayLabel(a.dia)}`});
-    else if(a.tipo==='paradas'&&a.trecho in DEP0&&Number.isFinite(+a.minutos)&&+a.minutos>=0&&+a.minutos<=900)acts.push({...a,d:`Mudar as paradas do trecho ${(Object.values(SC).flatMap(s=>s.legs).find(L=>L.k===a.trecho)||{}).t||a.trecho} para ${hrs(+a.minutos)}`});
-    else if(a.tipo==='saida'&&a.trecho in DEP0&&okT(a.hora))acts.push({...a,d:`Mudar a saída do trecho ${(Object.values(SC).flatMap(s=>s.legs).find(L=>L.k===a.trecho)||{}).t||a.trecho} para ${a.hora}`});
-    else if(a.tipo==='cenario'&&Object.prototype.hasOwnProperty.call(SC,a.id))acts.push({...a,d:`Definir "${SC[a.id].n}" como plano do grupo`});
+    else if(a.tipo==='paradas'&&a.trecho in DEP0&&Number.isFinite(+a.minutos)&&+a.minutos>=0&&+a.minutos<=900)acts.push({...a,d:`Mudar as paradas do trecho ${legT(a.trecho)} para ${hrs(+a.minutos)}`});
+    else if(a.tipo==='saida'&&a.trecho in DEP0&&okT(a.hora))acts.push({...a,d:`Mudar a saída do trecho ${legT(a.trecho)} para ${a.hora}`});
+    else if(a.tipo==='agenda'&&days.includes(a.dia)&&okT(a.hora)&&String(a.titulo||'').trim())acts.push({...a,titulo:String(a.titulo).trim().slice(0,120),obs:String(a.obs||'').trim().slice(0,400),d:`Agenda ${dayLabel(a.dia)}, ${a.hora}: ${String(a.titulo).trim().slice(0,60)}`});
+    else if(a.tipo==='tirarAgenda'&&(S.agenda||[]).some(x=>x.id===a.id)){const x=S.agenda.find(y=>y.id===a.id);acts.push({...a,d:`Tirar da agenda: ${x.title.slice(0,60)} (${dayLabel(x.day)}, ${x.hora})`});}
+    else if(a.tipo==='cenarioVolta'&&Object.prototype.hasOwnProperty.call(SCV,a.id))acts.push({...a,d:`Definir "${SCV[a.id].n}" como plano da volta`});
+    else if(a.tipo==='cenario'&&Object.prototype.hasOwnProperty.call(SC,a.id))acts.push({...a,d:`Definir "${SC[a.id].n}" como plano da ida`});
     else if(a.tipo==='motorista'&&LET.includes(a.letra)&&String(a.nome||'').trim())acts.push({...a,nome:String(a.nome).trim().slice(0,30),d:`Chamar o motorista ${a.letra} de ${String(a.nome).trim().slice(0,30)}`});
     else if(a.tipo==='recado'&&String(a.texto||'').trim())acts.push({...a,texto:String(a.texto).trim().slice(0,1000),d:`Deixar no chat: "${String(a.texto).trim().slice(0,80)}"`});
   }
@@ -1217,9 +1380,12 @@ function parseActs(txt){
 async function applyAct(a){
   const db=S.db;
   if(a.tipo==='passeio')await db.doc('plans/'+newId()).set({day:a.dia,title:a.titulo,note:a.obs,by:S.me||'',at:Date.now()});
-  else if(a.tipo==='paradas'){const L=Object.values(SC).flatMap(x=>x.legs).find(x=>x.k===a.trecho);if(L){const v=Math.max(-L.stop,Math.min(360,Math.round(+a.minutos)-L.stop));S.stopX={...S.stopX,[a.trecho]:v};renderScen();renderView();tick();await db.doc('config/schedule').set({dep:{...S.dep},stop:{...S.stopX}});}}
+  else if(a.tipo==='agenda')await agSalvar(newId(),{day:a.dia,hora:a.hora,title:a.titulo,note:a.obs,by:S.me||''});
+  else if(a.tipo==='tirarAgenda'){S.agenda=(S.agenda||[]).filter(y=>y.id!==a.id);renderAgenda();tick();await db.doc('agenda/'+a.id).delete();}
+  else if(a.tipo==='cenarioVolta'){S.scenV=a.id;renderScen();renderView();tick();await db.doc('config/volta').set({id:a.id});}
+  else if(a.tipo==='paradas'){const L=ALLLEGS().find(x=>x.k===a.trecho);if(L){const v=Math.max(-L.stop,Math.min(360,Math.round(+a.minutos)-L.stop));S.stopX={...S.stopX,[a.trecho]:v};renderScen();renderView();tick();await db.doc('config/schedule').set({dep:{...S.dep},stop:{...S.stopX}});}}
   else if(a.tipo==='saida'){S.dep={...S.dep,[a.trecho]:a.hora};renderScen();renderView();tick();await db.doc('config/schedule').set({dep:{...S.dep},stop:{...S.stopX}});}
-  else if(a.tipo==='cenario')await db.doc('config/scenario').set({id:a.id});
+  else if(a.tipo==='cenario'){S.scen=a.id;renderScen();renderView();tick();await db.doc('config/scenario').set({id:a.id});}
   else if(a.tipo==='motorista'){S.drivers={...S.drivers,[a.letra]:a.nome};renderNames();renderRot();renderLoad();await db.doc('config/drivers').set({...S.drivers});}
   else if(a.tipo==='recado')await db.doc('chat/'+newId()).set({by:S.me||'',text:a.texto,at:Date.now(),ai:true});
 }
@@ -1237,6 +1403,8 @@ $('#aiForm').addEventListener('submit',async e=>{
       const w=S.canWrite&&!!S.db;
       for(const a of acts){const b=document.createElement('button');b.type='button';b.textContent=(w?'Confirmar: ':'')+a.d;b.disabled=!w;
         b.addEventListener('click',async()=>{b.disabled=true;try{await applyAct(a);b.textContent='Feito: '+a.d;}catch(err){b.disabled=false;failed(err);}});box.appendChild(b);}
+      if(w&&acts.length>1){const all=document.createElement('button');all.type='button';all.className='pri';all.textContent='Confirmar tudo';
+        all.addEventListener('click',async()=>{all.disabled=true;for(const b of box.querySelectorAll('button:not(.pri)'))if(!b.disabled)b.click();all.textContent='Feito';});box.appendChild(all);}
       if(!w){const n=document.createElement('div');n.className='ai-m bot wait';n.textContent='O site ainda não está ligado à planilha, então não dá para aplicar mudanças.';box.appendChild(n);}
       aiLog.appendChild(box);aiLog.scrollTop=aiLog.scrollHeight;
     }
@@ -1252,11 +1420,11 @@ function applyWrite(){
   const w=S.canWrite&&!!S.db;
   for(const el of ['#pTitle','#pNote','#pDay','#pAdd','#chatIn','#chatBtn'])$(el).disabled=!w;
   $('#chatIn').placeholder=w?'Escreva para o grupo':'O chat abre quando o site estiver ligado à planilha';
-  renderNames();renderScen();renderView();renderTicks();renderPlans();renderChat();
+  renderNames();renderScen();renderView();renderTicks();renderPlans();renderChat();renderAgenda();
 }
 
 /* ---------- render inicial (sem dados compartilhados) ---------- */
-renderNames();renderScen();renderView();tick();renderTicks();renderPlans();applyWrite();
+agFormReset();renderDir();renderNames();renderScen();renderView();tick();renderTicks();renderPlans();renderAgenda();applyWrite();
 if(window.PUB&&PUB.configured){$('#meBtn').addEventListener('click',()=>PUB.changeName());}else{$('#meBar').hidden=true;}
 
 /* ---------- conexão ---------- */
@@ -1282,7 +1450,11 @@ use('sample').then(s=>{S.sample=s;if(!s)$('#askNote').textContent='As sugestões
     S.rot=r;if(!s.metadata.fromCache)S.rotLoaded=true;renderRot();renderLoad();},()=>{});
   db.doc('config/schedule').onSnapshot(s=>{const d=(s.exists&&s.data())||{},src=d.dep||{},dep={...DEP0};for(const k in DEP0)if(okT(src[k]))dep[k]=src[k];
     S.dep=dep;const sx={},ss=d.stop||{};for(const k in DEP0){const v=Math.round(+ss[k]);if(v&&Math.abs(v)<=600)sx[k]=v;}S.stopX=sx;if(!(s.metadata&&s.metadata.fromCache))S.schedLoaded=true;renderScen();renderView();tick();},()=>{});
+  db.doc('config/volta').onSnapshot(s=>{const d=(s.exists&&s.data())||{};S.scenV=Object.prototype.hasOwnProperty.call(SCV,d.id)?d.id:'b';renderScen();renderView();tick();},()=>{});
   db.doc('config/scenario').onSnapshot(s=>{const d=(s.exists&&s.data())||{};S.scen=Object.prototype.hasOwnProperty.call(SC,d.id)?d.id:'b';renderScen();renderView();tick();},()=>{});
+  db.collection('agenda').onSnapshot(s=>{if(s.empty&&s.metadata.fromCache)return;
+    S.agenda=s.docs.map(d=>{const v=d.data()||{};return {id:d.id,day:String(v.day||''),hora:okT(v.hora)?v.hora:'00:00',title:String(v.title||''),note:String(v.note||''),by:String(v.by||''),at:+v.at||0};}).filter(x=>x.title&&STAY.some(y=>y[0]===x.day));
+    renderAgenda();tick();},()=>{S.agenda=S.agenda||[];renderAgenda();});
   db.collection('ticks').onSnapshot(s=>{const t={};for(const d of s.docs){const v=d.data();t[d.id]=(v&&v.items)||{};}S.ticks=t;renderTicks();},()=>{});
   db.collection('votes').onSnapshot(s=>{const t={};for(const d of s.docs){const v=d.data();t[d.id]=(v&&v.v)||{};}S.votes=t;renderPlans();renderScen();},()=>{});
   db.collection('plans').onSnapshot(s=>{

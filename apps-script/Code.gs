@@ -4,6 +4,8 @@
  * Como usar (resumo; o passo a passo está no LEIAME):
  * 1. Planilha > Extensões > Apps Script. Apague o que houver e cole este arquivo.
  * 2. Rode a função "setup" uma vez e autorize.
+ * Coleções novas do site são aceitas sozinhas (abas x_...), então este código
+ * não precisa mais ser trocado quando o site ganhar seções novas.
  * 3. Implantar > Nova implantação > App da Web. Executar como: Eu.
  *    Quem pode acessar: Qualquer pessoa. Copie o endereço que termina em /exec.
  * 4. Caixa do Claude (opcional): Configurações do projeto (engrenagem) >
@@ -28,6 +30,12 @@ var CABECALHO = ['id', 'dados', 'resumo', 'pessoa_id', 'atualizado_em'];
 var CONFIG_IDS = { drivers: 1, schedule: 1, scenario: 1 };
 var RE_ID = /^[A-Za-z0-9_-]{1,64}$/;
 var RE_PID = /^[a-z0-9]{8,40}$/;
+// Coleções novas que o site criar no futuro (ex.: agenda, volta) entram sozinhas,
+// em abas "x_<nome>", sem precisar mexer neste código de novo.
+var RE_COL = /^[a-z][a-z0-9]{2,15}$/;
+var MAX_EXTRAS = 15;      // no máximo 15 abas extras
+var MAX_LINHAS = 500;     // no máximo 500 registros por aba extra
+var MAX_CONFIG = 40;      // no máximo 40 registros na aba config
 
 function setup() {
   var ss = planilha_();
@@ -53,6 +61,13 @@ function doGet(e) {
     linhas.forEach(function (r) { obj[r.id] = r.d; });
     data[c] = obj;
   });
+  ss.getSheets().forEach(function (sh) {
+    var nome = sh.getName();
+    if (nome.indexOf('x_') !== 0 || !RE_COL.test(nome.slice(2))) return;
+    var obj = {};
+    ler_(ss, nome.slice(2)).forEach(function (r) { obj[r.id] = r.d; });
+    data[nome.slice(2)] = obj;
+  });
   var out = { ok: true, ai: !!chave_(), data: data };
   try { cache.put('all', JSON.stringify(out), 5); } catch (err) {}
   return json_(out);
@@ -70,14 +85,18 @@ function doPost(e) {
   if (req.a === 'ai') return json_(perguntar_(req));
 
   var c = String(req.c || ''), id = String(req.id || '');
-  if (!ABAS.hasOwnProperty(c) || !RE_ID.test(id)) return json_({ error: 'invalid_argument' });
+  var extra = !ABAS.hasOwnProperty(c);
+  if (!RE_ID.test(id) || (extra && (!RE_COL.test(c) || c === 'conversas'))) return json_({ error: 'invalid_argument' });
   if ((c === 'votes' || c === 'ticks' || c === 'people') && id !== pid) return json_({ error: 'invalid_argument' });
-  if (c === 'config' && !CONFIG_IDS[id]) return json_({ error: 'invalid_argument' });
 
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(10000)) return json_({ error: 'busy' });
   try {
     var ss = planilha_();
+    if (extra && !ss.getSheetByName('x_' + c)) {
+      var n = ss.getSheets().filter(function (x) { return x.getName().indexOf('x_') === 0; }).length;
+      if (n >= MAX_EXTRAS || req.a !== 'set') return json_({ error: 'invalid_argument', message: 'abas demais' });
+    }
     var sh = aba_(ss, c);
     var linha = acharLinha_(sh, id);
     var atual = linha ? lerLinha_(sh, linha) : null;
@@ -85,14 +104,16 @@ function doPost(e) {
     if (req.a === 'del') {
       if (!linha) return json_({ ok: true });
       if (c === 'chat' && atual && atual.by !== pid) return json_({ error: 'invalid_argument' });
-      if (c === 'votes' || c === 'ticks' || c === 'people' || c === 'config' || c === 'rotation') return json_({ error: 'invalid_argument' });
+      if (c === 'votes' || c === 'ticks' || c === 'people' || c === 'rotation') return json_({ error: 'invalid_argument' });
+      if (c === 'config' && CONFIG_IDS[id]) return json_({ error: 'invalid_argument' });
       sh.deleteRow(linha);
       CacheService.getScriptCache().remove('all');
       return json_({ ok: true });
     }
     if (req.a !== 'set') return json_({ error: 'bad_request' });
 
-    var d = limpar_(c, req.d, pid, atual, id);
+    if (!linha && (extra || c === 'config') && sh.getLastRow() > (extra ? MAX_LINHAS : MAX_CONFIG)) return json_({ error: 'invalid_argument', message: 'registros demais' });
+    var d = extra ? generico_(req.d, pid, atual) : limpar_(c, req.d, pid, atual, id);
     if (!d) return json_({ error: 'invalid_argument' });
     var txt = JSON.stringify(d);
     if (txt.length > MAX_JSON) return json_({ error: 'invalid_argument', message: 'grande demais' });
@@ -164,7 +185,7 @@ function limpar_(c, d, pid, atual, id) {
       ['A', 'B', 'C', 'D'].forEach(function (k) { drv[k] = s(d[k], 30); });
       return drv;
     }
-    return null;
+    return generico_(d, pid, atual);
   }
   return null;
 }
@@ -176,8 +197,7 @@ function resumo_(c, d) {
   if (c === 'ticks') return Object.keys(d.items).join(', ');
   if (c === 'rotation') return d.shifts.map(function (x) { return x.d || '-'; }).join('');
   if (c === 'people') return d.name;
-  if (c === 'config') return JSON.stringify(d).slice(0, 200);
-  return '';
+  return JSON.stringify(d).slice(0, 200);
 }
 
 // ---------- Caixa do Claude ----------
@@ -248,7 +268,7 @@ function perguntar_(req) {
 
 // ---------- Utilidades ----------
 function aba_(ss, c) {
-  var nome = ABAS[c];
+  var nome = ABAS[c] || ('x_' + c);
   var sh = ss.getSheetByName(nome);
   if (!sh) {
     sh = ss.insertSheet(nome);
@@ -260,7 +280,7 @@ function aba_(ss, c) {
 }
 
 function ler_(ss, c) {
-  var sh = ss.getSheetByName(ABAS[c]);
+  var sh = ss.getSheetByName(ABAS[c] || ('x_' + c));
   if (!sh || sh.getLastRow() < 2) return [];
   var vals = sh.getRange(2, 1, sh.getLastRow() - 1, 2).getValues();
   var out = [];
@@ -328,4 +348,29 @@ function registrar_(req, texto) {
     var onde = String(req.onde || '').slice(0, 20);
     sh.appendRow([quando, seguro_(quem), seguro_(onde), seguro_(q), seguro_(String(texto || '').slice(0, 4000))]);
   } catch (err) {}
+}
+
+// Registro genérico para coleções novas: só objetos, textos curtos, sem fórmulas, com autor e data.
+function generico_(d, pid, atual) {
+  if (!d || typeof d !== 'object' || Array.isArray(d)) return null;
+  var o = limparValor_(d, 0);
+  if (!o || typeof o !== 'object') return null;
+  o.by = atual && atual.by ? String(atual.by) : pid;
+  o.at = Date.now();
+  return o;
+}
+function limparValor_(v, prof) {
+  if (prof > 4) return null;
+  if (v === null || typeof v === 'boolean') return v;
+  if (typeof v === 'number') return isFinite(v) ? v : null;
+  if (typeof v === 'string') return v.slice(0, 2000);
+  if (Array.isArray(v)) return v.slice(0, 100).map(function (x) { return limparValor_(x, prof + 1); });
+  if (typeof v === 'object') {
+    var o = {};
+    Object.keys(v).slice(0, 60).forEach(function (k) {
+      if (/^[A-Za-z0-9_-]{1,40}$/.test(k) && k !== 'by' && k !== 'at') o[k] = limparValor_(v[k], prof + 1);
+    });
+    return o;
+  }
+  return null;
 }
