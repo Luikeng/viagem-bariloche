@@ -165,6 +165,12 @@ nav a:hover{color:var(--acc)}
 .ag .by{font-size:13px;color:var(--mut);margin-top:6px}
 .ag.now{border:2px solid var(--lake)}
 .ag.past{opacity:.6}
+.ag .h small{display:block;font-size:22px;line-height:1.1;margin-top:2px}
+.ag .wh{display:inline-block;margin-top:4px;font-size:15px;color:var(--accink);text-decoration:none}
+.qk{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px;margin:0 -2px;scrollbar-width:none}
+.qk::-webkit-scrollbar{display:none}
+.qk button{flex:0 0 auto;min-height:44px;border-radius:22px;padding:0 14px;background:var(--card);border:1px solid var(--line);font-size:15px;font-weight:600}
+.qk button[aria-pressed=true]{border-color:var(--lake);box-shadow:0 0 0 1px var(--lake) inset}
 .planb{margin-top:16px;background:var(--soft);border-radius:14px;padding:14px 16px}
 /* drivers */
 .names{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;margin-top:18px}
@@ -426,10 +432,12 @@ footer ul{padding-left:18px;margin:8px 0 0}
 <div id="agList"></div>
 <div class="acts" style="margin-top:12px"><button type="button" id="agSug">✨ Pedir sugestões ao Claude para este dia</button></div>
 <form class="form" id="agForm">
-<b id="agFormT">Pôr na agenda</b>
+<b id="agFormT">➕ Pôr na agenda</b>
+<div class="qk" id="agQuick" role="group" aria-label="Tipo de evento"></div>
 <div class="two"><input type="time" id="agHora" step="300" value="10:00" aria-label="Horário" required><input id="agTitle" maxlength="120" placeholder="O quê, por exemplo Cerro Campanario" aria-label="Atividade" required></div>
+<input id="agWhere" maxlength="120" placeholder="📍 Onde (opcional): restaurante, mirante, endereço" aria-label="Onde">
 <textarea id="agNote" maxlength="400" placeholder="Detalhes (opcional): reserva, quem vai, o que levar" aria-label="Detalhes"></textarea>
-<div class="acts"><button class="pri" id="agAdd">Salvar na agenda</button><button type="button" id="agCancel" hidden>Cancelar</button></div>
+<div class="acts"><button class="pri" id="agAdd">Salvar na agenda</button><button type="button" id="agRec">💡 Recomendar lugares</button><button type="button" id="agCancel" hidden>Cancelar</button></div>
 </form>
 </div></section>
 
@@ -879,6 +887,17 @@ $('#rotaShow').addEventListener('click',()=>{S.rotaOpen=true;applyFase();if(LM)s
 
 /* ---------- agenda ---------- */
 S.agenda=null;S.agDay='2026-12-29';S.agDayTouched=false;let agEdit=null;
+const AGT={acordar:['⏰','Acordar','08:00'],cafe:['☕','Café da manhã','08:30'],passeio:['🥾','Passeio','10:00'],almoco:['🍽️','Almoço','13:00'],lanche:['🧉','Lanche','17:00'],descanso:['🛏️','Descanso','15:30'],mercado:['🛒','Mercado','18:30'],jantar:['🍷','Jantar','20:30'],festa:['🎉','Festa','22:00'],estrada:['🚗','Saída de carro','07:30']};
+const AGRX=[[/acordar|despertar/i,'acordar'],[/caf[eé]|brunch/i,'cafe'],[/almo[cç]o/i,'almoco'],[/lanche|merienda|chocolate/i,'lanche'],[/jantar|ceia|churrasco|curanto|parrilla/i,'jantar'],[/mercado|compras/i,'mercado'],[/descanso|cochilo|malas/i,'descanso'],[/r[eé]veillon|festa/i,'festa'],[/cerro|lago|circuito|passeio|barco|isla|trilha|cascada|playa|praia|mirante|tronador|colonia|villa|centro/i,'passeio'],[/sa[ií]da|volta|check-out|estrada/i,'estrada']];
+const agIco=x=>{const t=AGT[x.tipo]?x.tipo:(AGRX.find(([r])=>r.test(x.title))||[])[1];return t?AGT[t][0]:'📌';};
+const mapsQ=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q+', Bariloche');
+let agTipo=null;
+function renderQuick(){$('#agQuick').innerHTML=Object.entries(AGT).map(([k,[i,l]])=>`<button type="button" data-t="${k}" aria-pressed="${agTipo===k}">${i} ${l}</button>`).join('');}
+$('#agQuick').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;const k=b.dataset.t,[i,l,h]=AGT[k],t=$('#agTitle');
+  const prev=agTipo&&AGT[agTipo][1];agTipo=agTipo===k?null:k;
+  if(agTipo){if(!t.value.trim()||t.value===prev)t.value=l;if(h&&!agEdit)$('#agHora').value=h;$('#agWhere').focus();}
+  else if(t.value===l)t.value='';
+  renderQuick();});
 function renderAgenda(){
   const items=(S.agenda||[]),cnt={};for(const x of items)cnt[x.day]=(cnt[x.day]||0)+1;
   $('#agDays').innerHTML=STAY.map(([d,l])=>`<button type="button" data-day="${d}" aria-pressed="${d===S.agDay}">${l}${cnt[d]?' · '+cnt[d]:''}</button>`).join('');
@@ -889,16 +908,17 @@ function renderAgenda(){
     if(!ds.length){$('#agList').innerHTML=`<div class="empty">Nada marcado em ${esc(dayLabel(S.agDay))}. Ponha algo abaixo ou peça sugestões ao Claude.</div>`;return;}
     const nx=proxAg();
     $('#agList').innerHTML=ds.map(x=>{const t=at(x.day,x.hora),past=t<now&&!(nx&&nx.id===x.id)&&iso(now)>=x.day&&!/[?&]fase=/.test(location.search);
-      return `<div class="ag${nx&&nx.id===x.id?' now':''}${past?' past':''}"><div class="h">${esc(x.hora)}</div><div><b>${esc(x.title)}</b>${x.note?`<p>${esc(x.note)}</p>`:''}${x.by?`<div class="by">por ${esc(nm(x.by))}</div>`:''}
+      return `<div class="ag${nx&&nx.id===x.id?' now':''}${past?' past':''}"><div class="h">${esc(x.hora)}<small aria-hidden="true">${agIco(x)}</small></div><div><b>${esc(x.title)}</b>${x.where?`<div><a class="wh" href="${mapsQ(x.where)}" target="_blank" rel="noopener">📍 ${esc(x.where)}</a></div>`:''}${x.note?`<p>${esc(x.note)}</p>`:''}${x.by?`<div class="by">por ${esc(nm(x.by))}</div>`:''}
 ${w?`<div class="acts"><button type="button" data-ag="edit" data-id="${esc(x.id)}">Editar</button><button type="button" data-ag="del" data-id="${esc(x.id)}">Remover</button></div>`:''}</div></div>`;}).join('');
   });
-  for(const el of ['#agHora','#agTitle','#agNote','#agAdd'])$(el).disabled=!w;
+  for(const el of ['#agHora','#agTitle','#agWhere','#agNote','#agAdd'])$(el).disabled=!w;
+  renderQuick();
   if(S.agenda)needNames(S.agenda.map(x=>x.by));
 }
-function agFormReset(){agEdit=null;$('#agTitle').value='';$('#agNote').value='';$('#agFormT').textContent='Pôr na agenda em '+dayLabel(S.agDay);$('#agAdd').textContent='Salvar na agenda';$('#agCancel').hidden=true;}
+function agFormReset(){agEdit=null;agTipo=null;$('#agTitle').value='';$('#agWhere').value='';$('#agNote').value='';$('#agFormT').textContent='➕ Pôr na agenda em '+dayLabel(S.agDay);renderQuick();$('#agAdd').textContent='Salvar na agenda';$('#agCancel').hidden=true;}
 $('#agDays').addEventListener('click',e=>{const b=e.target.closest('button[data-day]');if(!b)return;S.agDay=b.dataset.day;S.agDayTouched=true;if(!agEdit)agFormReset();renderAgenda();});
 $('#agList').addEventListener('click',async e=>{const b=e.target.closest('button[data-ag]');if(!b||!S.db)return;const x=(S.agenda||[]).find(y=>y.id===b.dataset.id);if(!x)return;
-  if(b.dataset.ag==='edit'){agEdit=x.id;$('#agHora').value=x.hora;$('#agTitle').value=x.title;$('#agNote').value=x.note||'';$('#agFormT').textContent='Editar: '+x.title;$('#agAdd').textContent='Salvar mudança';$('#agCancel').hidden=false;$('#agForm').scrollIntoView({behavior:'smooth',block:'center'});$('#agTitle').focus();}
+  if(b.dataset.ag==='edit'){agEdit=x.id;agTipo=AGT[x.tipo]?x.tipo:null;renderQuick();$('#agHora').value=x.hora;$('#agTitle').value=x.title;$('#agWhere').value=x.where||'';$('#agNote').value=x.note||'';$('#agFormT').textContent='Editar: '+x.title;$('#agAdd').textContent='Salvar mudança';$('#agCancel').hidden=false;$('#agForm').scrollIntoView({behavior:'smooth',block:'center'});$('#agTitle').focus();}
   else{const {id,...data}=x;S.agenda=S.agenda.filter(y=>y.id!==id);renderAgenda();tick();
     try{await S.db.doc('agenda/'+id).delete();toast('Removido da agenda.',async()=>{try{await S.db.doc('agenda/'+id).set(data);}catch(err){failed(err);}});}catch(err){failed(err);}}
 });
@@ -910,12 +930,18 @@ async function agSalvar(id,data){
 $('#agForm').addEventListener('submit',async e=>{
   e.preventDefault();if(!S.db)return;const title=$('#agTitle').value.trim().slice(0,120),hora=$('#agHora').value;if(!title||!okT(hora))return;
   const old=agEdit&&(S.agenda||[]).find(y=>y.id===agEdit);
-  const data={day:old?old.day:S.agDay,hora,title,note:$('#agNote').value.trim().slice(0,400),by:(old&&old.by)||S.me||''};
+  const where=$('#agWhere').value.trim().slice(0,120),tipo=agTipo||(old&&old.tipo)||'';
+  const data={day:old?old.day:S.agDay,hora,title,note:$('#agNote').value.trim().slice(0,400),by:(old&&old.by)||S.me||''};if(where)data.where=where;if(tipo)data.tipo=tipo;
   const id=agEdit||newId();agFormReset();
   try{await agSalvar(id,data);toast((old?'Agenda atualizada: ':'Na agenda: ')+dayLabel(data.day)+', '+hora+'.');}catch(err){failed(err);}
 });
+$('#agRec').addEventListener('click',()=>{
+  const o=($('#agTitle').value.trim()||(agTipo&&AGT[agTipo][1])||'um programa').slice(0,80),h=$('#agHora').value||'';
+  aiOpen(true);aiIn.value=`Recomende 3 lugares em Bariloche para ${o} em ${dayLabel(S.agDay)}${okT(h)?' por volta das '+h:''}, combinando com o que já está na agenda desse dia. Uma linha curta para cada, e proponha as ações agenda com "onde" preenchido para eu escolher.`;
+  $('#aiForm').requestSubmit();
+});
 $('#agSug').addEventListener('click',()=>{
-  aiOpen(true);aiIn.value=`Sugira uma agenda para ${dayLabel(S.agDay)} em Bariloche, com horários, levando em conta o que já está marcado, o roteiro votado e o clima de verão.`;
+  aiOpen(true);aiIn.value=`Sugira uma agenda completa para ${dayLabel(S.agDay)} em Bariloche, do acordar ao jantar (acordar, café, passeios, almoço, lanche e jantar com lugar), com horários, levando em conta o que já está marcado, o roteiro votado e o clima de verão.`;
   $('#aiForm').requestSubmit();
 });
 setInterval(tick,30000);
@@ -1299,7 +1325,7 @@ $('#sendForm').addEventListener('submit',async e=>{e.preventDefault();const i=$(
 const CHIPS=['Restaurantes perto da casa','Onde parar para almoçar no dia 3','Plano para um dia de chuva','Onde passar o Réveillon','O que fazer no 01/01, com tudo fechado','Cervejarias e chocolaterias que valem a pena'];
 $('#chips').innerHTML=CHIPS.map(c=>`<button type="button">${c}</button>`).join('');
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b){$('#q').value=b.textContent;$('#q').focus();}});
-function agTxt(ids){return (S.agenda||[]).slice().sort((a,b)=>(a.day+a.hora).localeCompare(b.day+b.hora)).map(x=>`  ${ids?'['+x.id+'] ':''}${x.day} (${dayLabel(x.day)}) ${x.hora}: ${x.title}${x.note?' ('+x.note+')':''}`).join('\n');}
+function agTxt(ids){return (S.agenda||[]).slice().sort((a,b)=>(a.day+a.hora).localeCompare(b.day+b.hora)).map(x=>`  ${ids?'['+x.id+'] ':''}${x.day} (${dayLabel(x.day)}) ${x.hora}: ${x.title}${x.where?' em '+x.where:''}${x.note?' ('+x.note+')':''}`).join('\n');}
 function ctx(q){
   const t=tally();
   const plans=(S.plans||PLAN0.map(p=>({day:p[0],title:p[1],note:p[2]}))).map(p=>`${dayLabel(p.day)}: ${p.title}${p.note?' ('+p.note+')':''}${t[p.id]?' ['+t[p.id]+' votos]':''}`).join('\n');
@@ -1389,7 +1415,7 @@ Regras de descanso para propor horários de estrada (siga sempre):
 - Cada trecho tem um dia fixo; a ação saida só muda a hora. Se o pedido obrigar a madrugada na estrada ou uma parada longa demais, diga isso com clareza, mostre a conta (horas paradas, horas de madrugada) e proponha a alternativa mais segura antes de mudar.
 - Chegar em Bariloche um pouco depois do check-in (15:00) é melhor do que dirigir de madrugada para chegar na hora.
 Se a pessoa pedir para mudar algo no site, explique em uma ou duas frases o que vai mudar e termine a resposta com uma única linha que comece exatamente com "AÇÕES:" seguida de uma lista JSON. Tipos permitidos:
-{"tipo":"agenda","dia":"2026-12-29","hora":"10:00","titulo":"...","obs":"..."} põe uma atividade com horário na agenda (dias de 2026-12-28 a 2027-01-04); use para montar o dia
+{"tipo":"agenda","dia":"2026-12-29","hora":"10:00","titulo":"...","onde":"lugar (opcional)","categoria":"acordar|cafe|passeio|almoco|lanche|descanso|mercado|jantar|festa|estrada","obs":"..."} põe um evento com horário na agenda (dias de 2026-12-28 a 2027-01-04): também acordar, café, refeições com o restaurante em "onde"; use para montar o dia
 {"tipo":"tirarAgenda","id":"..."} tira um item da agenda, pelo id
 {"tipo":"passeio","dia":"2026-12-29","titulo":"...","obs":"..."} acrescenta uma ideia ao roteiro para o grupo votar
 {"tipo":"saida","trecho":"d1","hora":"05:00"} muda a hora de saída de um trecho (trechos: ${Object.keys(DEP0).join(', ')})
@@ -1414,7 +1440,7 @@ function parseActs(txt){
     if(a.tipo==='passeio'&&days.includes(a.dia)&&String(a.titulo||'').trim())acts.push({...a,titulo:String(a.titulo).trim().slice(0,120),obs:String(a.obs||'').trim().slice(0,400),d:`Adicionar "${String(a.titulo).trim().slice(0,60)}" em ${dayLabel(a.dia)}`});
     else if(a.tipo==='paradas'&&a.trecho in DEP0&&Number.isFinite(+a.minutos)&&+a.minutos>=0&&+a.minutos<=900)acts.push({...a,d:`Mudar as paradas do trecho ${legT(a.trecho)} para ${hrs(+a.minutos)}`});
     else if(a.tipo==='saida'&&a.trecho in DEP0&&okT(a.hora))acts.push({...a,d:`Mudar a saída do trecho ${legT(a.trecho)} para ${a.hora}`});
-    else if(a.tipo==='agenda'&&days.includes(a.dia)&&okT(a.hora)&&String(a.titulo||'').trim())acts.push({...a,titulo:String(a.titulo).trim().slice(0,120),obs:String(a.obs||'').trim().slice(0,400),d:`Agenda ${dayLabel(a.dia)}, ${a.hora}: ${String(a.titulo).trim().slice(0,60)}`});
+    else if(a.tipo==='agenda'&&days.includes(a.dia)&&okT(a.hora)&&String(a.titulo||'').trim()){const onde=String(a.onde||'').trim().slice(0,120),cat=AGT[a.categoria]?a.categoria:'';acts.push({...a,titulo:String(a.titulo).trim().slice(0,120),obs:String(a.obs||'').trim().slice(0,400),onde,categoria:cat,d:`Agenda ${dayLabel(a.dia)}, ${a.hora}: ${String(a.titulo).trim().slice(0,60)}${onde?' · 📍 '+onde.slice(0,50):''}`});}
     else if(a.tipo==='tirarAgenda'&&(S.agenda||[]).some(x=>x.id===a.id)){const x=S.agenda.find(y=>y.id===a.id);acts.push({...a,d:`Tirar da agenda: ${x.title.slice(0,60)} (${dayLabel(x.day)}, ${x.hora})`});}
     else if(a.tipo==='cenarioVolta'&&Object.prototype.hasOwnProperty.call(SCV,a.id))acts.push({...a,d:`Definir "${SCV[a.id].n}" como plano da volta`});
     else if(a.tipo==='cenario'&&Object.prototype.hasOwnProperty.call(SC,a.id))acts.push({...a,d:`Definir "${SC[a.id].n}" como plano da ida`});
@@ -1426,7 +1452,7 @@ function parseActs(txt){
 async function applyAct(a){
   const db=S.db;
   if(a.tipo==='passeio')await db.doc('plans/'+newId()).set({day:a.dia,title:a.titulo,note:a.obs,by:S.me||'',at:Date.now()});
-  else if(a.tipo==='agenda')await agSalvar(newId(),{day:a.dia,hora:a.hora,title:a.titulo,note:a.obs,by:S.me||''});
+  else if(a.tipo==='agenda'){const d={day:a.dia,hora:a.hora,title:a.titulo,note:a.obs,by:S.me||''};if(a.onde)d.where=a.onde;if(a.categoria)d.tipo=a.categoria;await agSalvar(newId(),d);}
   else if(a.tipo==='tirarAgenda'){S.agenda=(S.agenda||[]).filter(y=>y.id!==a.id);renderAgenda();tick();await db.doc('agenda/'+a.id).delete();}
   else if(a.tipo==='cenarioVolta'){S.scenV=a.id;renderScen();renderView();tick();await db.doc('config/volta').set({id:a.id});}
   else if(a.tipo==='paradas'){const L=ALLLEGS().find(x=>x.k===a.trecho);if(L){const v=Math.max(-L.stop,Math.min(360,Math.round(+a.minutos)-L.stop));S.stopX={...S.stopX,[a.trecho]:v};renderScen();renderView();tick();await db.doc('config/schedule').set({dep:{...S.dep},stop:{...S.stopX}});}}
